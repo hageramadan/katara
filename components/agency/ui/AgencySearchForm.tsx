@@ -13,7 +13,7 @@ export default function AgencySearchForm({ fields, onSearch, extra }: { fields: 
   return <AgencyCard title={ar ? "البحث" : "Search"} className="[&>h2]:text-lg">
     <form onSubmit={(event) => { event.preventDefault(); onSearch(values); }}>
       <div className={`grid gap-4 ${fields.length > 8 || fields.length === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : fields.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
-        {fields.map((field) => <div key={field.key} className={statementLayout && field.key === "dateType" ? "sm:col-span-2 lg:col-span-4" : statementLayout && field.type === "date" ? "lg:col-span-2" : ""}>
+        {fields.map((field) => <div key={field.key} className={`min-w-0 ${statementLayout && field.key === "dateType" ? "sm:col-span-2 lg:col-span-4" : statementLayout && field.type === "date" ? "lg:col-span-2" : ""}`}>
           <AgencySearchField field={field} value={values[field.key] ?? ""} onChange={(value) => setValues((previous) => ({ ...previous, [field.key]: value }))} />
         </div>)}
       </div>

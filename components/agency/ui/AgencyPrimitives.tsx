@@ -30,7 +30,7 @@ export function AgencySelect({ label, value, onChange, options }: { label: strin
 }
 export function DetailGrid({ items, columns = 3 }: { items: { label: string; value: ReactNode }[]; columns?: 3 | 4 | 5 }) {
   const grid = { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" };
-  return <dl className={`grid min-w-0 grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-6 sm:gap-y-7 ${grid[columns]}`}>
+  return <dl className={`grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 min-[360px]:grid-cols-2 sm:gap-x-6 sm:gap-y-7 ${grid[columns]}`}>
     {items.map((item) => <div key={item.label} className="min-w-0"><dt className="mb-2 text-xs text-[#9398A2]">{item.label}</dt><dd className="break-words text-sm font-medium leading-6 text-[#262626]">{item.value}</dd></div>)}
   </dl>;
 }
