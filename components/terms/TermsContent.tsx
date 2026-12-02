@@ -98,7 +98,7 @@ export default function TermsContent() {
   return (
     <main dir={dir} className="bg-[#fcfcfc] pb-9 sm:pb-10">
       <div className="bg-white py-9 sm:py-14">
-        <header className="mx-auto w-[calc(100%-2rem)] max-w-7xl rounded-3xl bg-[#232957] px-5 py-7 sm:px-8 sm:py-8">
+        <header className="site-container rounded-3xl bg-[#232957] px-5 py-7 sm:px-8 sm:py-8">
           <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-[#aeb4cf]">
             <Link href="/" className="hover:text-white">{t.home}</Link>
             <FiChevronLeft aria-hidden className="size-3 rtl:rotate-0 ltr:rotate-180" />
@@ -111,7 +111,7 @@ export default function TermsContent() {
         </header>
       </div>
 
-      <div className="mx-auto mt-8 w-[calc(100%-2rem)] max-w-7xl sm:mt-12">
+      <div className="site-container mt-8 sm:mt-12">
         <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-9">
           <div className="min-w-0 space-y-6">
             <div role="note" className="flex items-start gap-4 rounded-[20px] border border-[#ef8b00] bg-[#fffbed] px-5 py-5 text-base font-medium leading-8 text-[#924513] sm:items-center sm:px-7">

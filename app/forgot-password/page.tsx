@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
       : ar ? "إرسال رابط إعادة التعيين" : "Send reset link";
 
   return (
-    <main dir={dir} className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-8 sm:py-16">
+    <main dir={dir} className="relative flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
       <section aria-labelledby="forgot-password-title" className="w-full max-w-[820px] rounded-2xl bg-white px-6 py-9 text-[#163B45] shadow-2xl sm:px-12 sm:py-10">
         <div className="mx-auto w-full max-w-[592px]">
           <header className="text-center">

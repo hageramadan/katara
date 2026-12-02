@@ -6,6 +6,7 @@ import FloatingLabelDate from "@/components/auth/common/FloatingLabelDate";
 import FloatingLabelPhone from "@/components/auth/common/FloatingLabelPhone";
 import { FaTrash } from "react-icons/fa";
 import { FaCirclePlus } from "react-icons/fa6";
+import TravelDocuments from "./TravelDocuments";
 
 type TravelerFormProps = {
   traveler: TravelerData;
@@ -21,7 +22,7 @@ export default function TravelerForm({ traveler, onChange }: TravelerFormProps) 
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#DCE3EC] overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-sm border border-[#DCE3EC]">
 
       {/* ==================== Section 1: Personal Details ==================== */}
       <div className="p-6 md:p-8 border-b border-[#DCE3EC]">
@@ -144,50 +145,8 @@ export default function TravelerForm({ traveler, onChange }: TravelerFormProps) 
         </div>
       </div>
 
-      {/* ==================== Section 3: Travel Documents ==================== */}
-      <div className="p-6 md:p-8">
-        <h2 className="text-base md:text-lg font-bold text-[#0D0D0D] mb-2 ">
-          {lang === "ar" ? "ملفات السفر" : "Travel Documents"}
-        </h2>
-        <p className="text-[11px] md:text-xs text-[#A4A4A4] leading-relaxed mb-10">
-          {lang === "ar"
-            ? "يرجى التأكد من أنك تحمل وثائق صحيحة وصالحة. (اختياري)"
-            : "Please ensure you carry valid documents. (Optional)"}
-        </p>
-
-        <h3 className="text-sm md:text-lg font-bold text-[#172B35] mb-3 flex items-center gap-2">
-          
-          {lang === "ar" ? "جواز السفر" : "Passport"}
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <FloatingLabelInput
-            label={lang === "ar" ? "رقم جواز السفر" : "Passport Number"}
-            value={traveler.passportNumber}
-            onChange={(v) => update("passportNumber", v)}
-          />
-          <FloatingLabelDate
-            label={lang === "ar" ? "تاريخ انتهاء الصلاحية" : "Expiry Date"}
-            value={traveler.passportExpiry}
-            onChange={(v) => update("passportExpiry", v)}
-          />
-        </div>
-
-        <h3 className="text-sm md:text-lg font-bold text-[#172B35] mb-3 flex items-center gap-2">
-          
-          {lang === "ar" ? "الهوية الوطنية" : "National ID"}
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FloatingLabelInput
-            label={lang === "ar" ? "رقم الهوية الوطنية" : "National ID Number"}
-            value={traveler.nationalIdNumber}
-            onChange={(v) => update("nationalIdNumber", v)}
-          />
-          <FloatingLabelDate
-            label={lang === "ar" ? "تاريخ انتهاء الصلاحية" : "Expiry Date"}
-            value={traveler.nationalIdExpiry}
-            onChange={(v) => update("nationalIdExpiry", v)}
-          />
-        </div>
+      <div className="p-4 sm:p-6 md:p-8">
+        <TravelDocuments traveler={traveler} onChange={onChange} />
       </div>
 
        {/* ==================== Actions ==================== */}

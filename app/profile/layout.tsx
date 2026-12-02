@@ -6,6 +6,7 @@ import { FiMenu } from "react-icons/fi";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import ProfileSidebar from "@/components/profile/ProfileSidebar";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function ProfileLayout({
   children,
@@ -23,10 +24,19 @@ function ProfileLoading() {
   const { lang } = useApp();
   return (
     <section className="flex min-h-screen items-center justify-center bg-[#F7F9FB]">
-      <p role="status" className="text-sm text-[#6F7E89]">
-        {lang === "ar" ? "جارٍ التحميل..." : "Loading..."}
-      </p>
+      <LoadingSpinner size="lg" label={lang === "ar" ? "جارٍ التحميل" : "Loading"} />
     </section>
+  );
+}
+
+function ProfileAccessFrame({ blocked, children }: { blocked: boolean; children: React.ReactNode }) {
+  return (
+    <>
+      {blocked && <ProfileLoading />}
+      <div hidden={blocked} inert={blocked}>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -41,19 +51,22 @@ function ProfileLayoutContent({ children }: { children: React.ReactNode }) {
     if (!isLoading && !user) router.replace("/login");
   }, [isLoading, user, router]);
 
-  if (isLoading || !user) return <ProfileLoading />;
+  const blocked = isLoading || !user;
 
   if (pathname?.startsWith("/profile/bookings/")) {
     return (
+      <ProfileAccessFrame blocked={blocked}>
       <section className="min-h-screen bg-[#F7F9FB] py-6 md:py-10">
         <div className="container mx-auto px-3 sm:px-4">
           <main className="min-w-0">{children}</main>
         </div>
       </section>
+      </ProfileAccessFrame>
     );
   }
 
   return (
+    <ProfileAccessFrame blocked={blocked}>
     <section className="min-h-screen bg-[#F7F9FB] py-4 sm:py-6 md:py-10">
       <div className="container mx-auto px-3 sm:px-4">
         <div className="mb-4 flex items-center justify-between lg:hidden">
@@ -71,7 +84,7 @@ function ProfileLayoutContent({ children }: { children: React.ReactNode }) {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[280px_1fr]">
           {/* Sidebar */}
-          <Suspense fallback={<div className="hidden h-96 w-72 rounded-2xl bg-white lg:block" />}>
+          <Suspense fallback={<div className="hidden h-96 w-72 items-center justify-center rounded-2xl bg-white lg:flex"><LoadingSpinner /></div>}>
             <ProfileSidebar mobileOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
           </Suspense>
 
@@ -88,5 +101,6 @@ function ProfileLayoutContent({ children }: { children: React.ReactNode }) {
         />
       )}
     </section>
+    </ProfileAccessFrame>
   );
 }

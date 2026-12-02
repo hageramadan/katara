@@ -1,4 +1,5 @@
 "use client";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -218,7 +219,7 @@ export default function VerifyCodePage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <div className="w-12 h-12 border-4 border-[#0D154B] border-t-transparent rounded-full animate-spin" />
+          <LoadingSpinner size="lg" />
         </div>
       }
     >

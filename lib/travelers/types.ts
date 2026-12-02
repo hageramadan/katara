@@ -12,6 +12,10 @@ export type TravelerData = {
   email: string;
   passportNumber: string;
   passportExpiry: string;
+  passportIssueDate?: string;
+  passportFile?: File;
   nationalIdNumber: string;
   nationalIdExpiry: string;
+  nationalIdIssueDate?: string;
+  nationalIdFile?: File;
 };

@@ -70,7 +70,7 @@ export default function FlightResultsContent() {
 
   return (
     <main className="min-h-screen bg-[#F7F9FC] px-3 py-5 sm:px-5 sm:py-8 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+      <div className="site-container">
         <FlightResultsHeader
           fromCity={ar ? fromCity?.ar : fromCity?.en}
           toCity={ar ? toCity?.ar : toCity?.en}

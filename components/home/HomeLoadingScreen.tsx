@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useApp } from "@/context/AppContext";
-import logo from "@/public/logo.png";
+import HomeLoadingView from "./HomeLoadingView";
 
 export default function HomeLoadingScreen() {
   const { lang } = useApp();
@@ -45,14 +44,7 @@ export default function HomeLoadingScreen() {
 
   return (
     <>
-      <div className="home-loading-screen fixed inset-0 z-[100] flex min-h-svh flex-col items-center justify-center gap-7 bg-white px-6"
-        role="status" aria-live="polite" aria-label={lang === "ar" ? "جاري تحميل الصفحة الرئيسية" : "Loading the home page"}>
-        <div className="flex size-56 items-center justify-center rounded-full bg-[radial-gradient(circle,#E5F6F7_0%,#FFFFFF_70%)] sm:size-64">
-          <Image src={logo} alt="Katara Go" preload sizes="192px" className="h-auto w-40 object-contain sm:w-48" />
-        </div>
-        <span aria-hidden="true" className="size-10 animate-spin rounded-full border-[3px] border-[#E5F6F7] border-t-[#00A8B5] motion-reduce:animate-none" />
-        {/* <span className="text-sm font-medium text-[#6F7E89]">{lang === "ar" ? "جاري التحميل..." : "Loading..."}</span> */}
-      </div>
+      <HomeLoadingView label={lang === "ar" ? "جاري تحميل الصفحة الرئيسية" : "Loading the home page"} />
       <noscript><style>{".home-loading-screen { display: none; }"}</style></noscript>
     </>
   );

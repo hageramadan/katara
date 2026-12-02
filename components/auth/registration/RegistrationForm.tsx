@@ -10,6 +10,7 @@ import { useRegistrationFields } from "@/lib/auth/use-registration-fields";
 import { registerAccount, RegistrationApiError } from "@/lib/auth/api";
 import { buildRegistrationPayload, mapRegistrationErrors, validateRegistration } from "@/lib/auth/registration";
 import { updateRegistrationField } from "@/lib/auth/registration-country";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import FormHeader from "../common/FormHeader";
 import InputField from "../common/InputField";
 import PasswordField from "../common/PasswordField";
@@ -167,9 +168,8 @@ export default function RegistrationForm({ type }: { type: RegistrationType }) {
         </div>
       )}
       {status === "loading" && (
-        <div role="status" className="flex justify-center py-8">
-          <span aria-hidden="true" className="size-9 animate-spin rounded-full border-4 border-[#00A8B5]/20 border-t-[#00A8B5] motion-reduce:animate-none" />
-          <span className="sr-only">{lang === "ar" ? "جاري تحميل حقول التسجيل..." : "Loading registration fields..."}</span>
+        <div className="flex justify-center py-8">
+          <LoadingSpinner label={lang === "ar" ? "جاري تحميل حقول التسجيل" : "Loading registration fields"} />
         </div>
       )}
       {status === "error" && (
@@ -245,8 +245,8 @@ export default function RegistrationForm({ type }: { type: RegistrationType }) {
           <CheckboxField checked={agreed} onChange={setAgreed} required />
           <div className="flex justify-end">
             <button type="submit" disabled={submitting} className="w-full cursor-pointer rounded-full bg-[#00A8B5] px-9 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-50 lg:w-fit">
-              {submitting ? (lang === "ar" ? "جاري إنشاء الحساب..." : "Creating account...") : (lang === "ar" ? "إنشاء الحساب" : "Create Account")}
-              <FaTelegramPlane aria-hidden="true" className="ms-2 inline-block size-5" />
+              {submitting ? <LoadingSpinner size="sm" className="text-white" label={lang === "ar" ? "جاري إنشاء الحساب" : "Creating account"} /> : (lang === "ar" ? "إنشاء الحساب" : "Create Account")}
+              {!submitting && <FaTelegramPlane aria-hidden="true" className="ms-2 inline-block size-5" />}
             </button>
           </div>
         </fieldset>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageLoading } from "@/components/ui/LoadingSpinner";
 import TicketDetailsClient from "@/components/profile/bookings/ticket-details/TicketDetailsClient";
 
 type TicketPageProps = {
@@ -34,7 +35,7 @@ export default function TicketDetailsPage({ params }: TicketPageProps) {
   return (
     <Suspense
       fallback={
-        <div aria-busy="true" className="mx-auto min-h-96 max-w-5xl rounded-2xl border border-[#E8ECF1] bg-white" />
+        <PageLoading />
       }
     >
       {params.then(({ id }) => <TicketDetailsClient ticketNumber={id} />)}

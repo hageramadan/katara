@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { PageLoading } from "@/components/ui/LoadingSpinner";
 
 type NotificationsPageProps = {
   searchParams: Promise<{ tab?: string }>;
@@ -7,7 +8,7 @@ type NotificationsPageProps = {
 
 export default function NotificationsPage({ searchParams }: NotificationsPageProps) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="min-h-[70vh]" />}>
+    <Suspense fallback={<PageLoading />}>
       <NotificationsRedirect searchParams={searchParams} />
     </Suspense>
   );

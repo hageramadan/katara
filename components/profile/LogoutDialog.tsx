@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { FiLogOut } from "react-icons/fi";
 import { useApp } from "@/context/AppContext";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 type LogoutDialogProps = {
   open: boolean;
@@ -49,7 +50,7 @@ export default function LogoutDialog({ open, onClose, onConfirm, pending = false
       {error && <p role="alert" className="mt-3 text-sm text-[#D1454A]">{error}</p>}
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button type="button" disabled={pending} onClick={onConfirm} className="rounded-xl bg-[#D1454A] px-4 py-3 font-semibold text-white transition hover:bg-[#B9383D] disabled:cursor-wait disabled:opacity-60">
-          {pending ? (lang === "ar" ? "جارٍ الخروج..." : "Logging out...") : (lang === "ar" ? "نعم" : "Yes")}
+          {pending ? <LoadingSpinner size="sm" className="text-white" label={lang === "ar" ? "جارٍ الخروج" : "Logging out"} /> : (lang === "ar" ? "نعم" : "Yes")}
         </button>
         <button ref={cancelRef} type="button" disabled={pending} onClick={onClose} className="rounded-xl border border-[#DCE3EC] px-4 py-3 font-semibold transition hover:bg-gray-50 disabled:opacity-60">
           {lang === "ar" ? "لا" : "No"}

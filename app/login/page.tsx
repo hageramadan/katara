@@ -6,6 +6,7 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import AuthSidebar, { RoleKey } from "@/components/auth/AuthSidebar";
 import { FaArrowRight  } from "react-icons/fa6";
 import { useLogin } from "@/lib/auth/use-login";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function LoginPage() {
   const { lang } = useApp();
@@ -26,7 +27,7 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="relative flex flex-1 items-center justify-center px-3 py-8 sm:px-4 sm:py-14">
+    <section className="relative flex flex-1 items-center justify-center px-4 py-8 sm:py-14">
       {/* Main Card */}
       <div className="relative z-10 w-full max-w-5xl">
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 md:items-stretch">
@@ -159,8 +160,8 @@ export default function LoginPage() {
                   transition disabled:cursor-wait disabled:opacity-60
                 "
               >
-                {submitting ? (lang === "ar" ? "جاري تسجيل الدخول..." : "Signing in...") : (lang === "ar" ? "تسجيل الدخول" : "Sign In")}
-                <FaArrowRight  className="inline-block ms-2 text-lg rtl:rotate-180" />
+                {submitting ? <LoadingSpinner size="sm" className="text-white" label={lang === "ar" ? "جاري تسجيل الدخول" : "Signing in"} /> : (lang === "ar" ? "تسجيل الدخول" : "Sign In")}
+                {!submitting && <FaArrowRight className="inline-block ms-2 text-lg rtl:rotate-180" />}
               </button>
 
               {/* Register */}
