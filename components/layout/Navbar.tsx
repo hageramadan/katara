@@ -76,6 +76,8 @@ export default function Navbar() {
 
           <span className="w-3" />
 
+          {authenticatedUser?.user_type === "agency_employee" && <Link href="/agency" className="text-sm font-bold text-primary hover:underline">{lang === "ar" ? "لوحة الوكيل" : "Agency dashboard"}</Link>}
+
           {user.isLoggedIn && <Link
             href="/profile/bookings"
             className="text-base me-2 underline font-bold text-primary hover:opacity-80 transition"
@@ -168,6 +170,7 @@ export default function Navbar() {
 
               <div>
                 <p className="mb-2 px-1 text-xs font-bold text-[#9AA3AF]">{lang === "ar" ? "حسابك" : "Your account"}</p>
+                {authenticatedUser?.user_type === "agency_employee" && <Link href="/agency" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-semibold text-[#243247] hover:bg-[#F3F7FA]">{lang === "ar" ? "لوحة الوكيل" : "Agency dashboard"}</Link>}
                 {user.isLoggedIn ? <Link
                   href="/profile/bookings"
                   onClick={() => setOpen(false)}
