@@ -29,8 +29,8 @@ export default function LoginPage() {
   return (
     <section className="relative flex flex-1 items-center justify-center px-4 py-8 sm:py-14">
       {/* Main Card */}
-      <div className="relative z-10 w-full max-w-5xl">
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 md:items-stretch">
+      <div className="relative z-10 min-w-0 w-full max-w-5xl">
+        <div className="min-w-0 bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 md:items-stretch">
 
           {/* ✅ Sidebar Component */}
           <AuthSidebar
@@ -41,7 +41,7 @@ export default function LoginPage() {
           />
 
           {/* Form — نفس ارتفاع السيدبار + محتوى في المنتصف */}
-          <div className="md:col-span-9 p-4 sm:p-6 md:p-10 flex items-center justify-center">
+          <div className="min-w-0 md:col-span-9 p-4 sm:p-6 md:p-10 flex items-center justify-center">
             <form
               onSubmit={handleSubmit}
               noValidate

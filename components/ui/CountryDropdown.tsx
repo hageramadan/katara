@@ -5,27 +5,29 @@ import { countries } from "@/lib/countries";
 import Dropdown from "./Dropdown";
 import * as Flags from "country-flag-icons/react/3x2";
 
+function FlagIcon({ code, className = "w-6 h-4" }: { code: string; className?: string }) {
+  const Flag = (Flags as Record<string, React.ComponentType<{ className?: string }>>)[code];
+  return Flag ? <Flag className={className} /> : null;
+}
+
 export default function CountryDropdown({
   onSelect,
   className,
   triggerClassName,
+  align,
   width = "w-64",
 }: {
   onSelect?: () => void;
   className?: string;
   triggerClassName?: string;
+  align?: "start" | "end";
   width?: string;
 } = {}) {
   const { lang, country, setCountry } = useApp();
 
-  // ✅ دالة تجيب علم الدولة كـ component
-  const FlagIcon = ({ code, className = "w-6 h-4" }: { code: string; className?: string }) => {
-    const Flag = (Flags as Record<string, React.ComponentType<{ className?: string }>>)[code];
-    return Flag ? <Flag className={className} /> : null;
-  };
-
   return (
     <Dropdown
+      align={align}
       width={width}
       className={className}
       triggerClassName={triggerClassName}

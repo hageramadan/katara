@@ -47,14 +47,14 @@ export default function AuthSidebar({
   return (
     <aside
       className={`
-        bg-white p-2.5 sm:p-4 md:p-6
+        min-w-0 bg-white p-2.5 sm:p-4 md:p-6
         border-b md:border-b-0 md:border-e border-gray-200
         ${className}
       `}
     >
       <ul
         className="
-          flex md:flex-col gap-2 
+          min-w-0 max-w-full flex md:flex-col gap-2
           overflow-x-auto md:overflow-visible 
           [&::-webkit-scrollbar]:hidden
           [-ms-overflow-style:none]
@@ -73,7 +73,7 @@ export default function AuthSidebar({
                 onClick={() => onRoleChange(role.key)}
                 className={`
                   w-full flex flex-row md:flex-col items-center justify-center gap-2 md:gap-3 px-3 py-2.5 md:px-4 md:py-3 rounded-full md:rounded-xl
-                  text-xs sm:text-sm font-semibold whitespace-nowrap
+                  text-xs sm:text-sm font-semibold whitespace-nowrap md:whitespace-normal
                   transition-all duration-200 cursor-pointer disabled:cursor-wait disabled:opacity-60
                   ${
                     active

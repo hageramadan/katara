@@ -51,6 +51,7 @@ export default function Dropdown({
     <div className={`relative ${className}`} ref={ref}>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={`
           flex items-center gap-1.5 font-bold text-primary text-sm hover:opacity-80 transition
@@ -68,7 +69,7 @@ export default function Dropdown({
       {/* Dropdown Panel */}
       <div
         className={`
-          absolute top-full mt-3 ${align === "end" ? "lg:inset-e-0" : "inset-s-0"} ${width}
+          absolute top-full mt-3 ${align === "end" ? "inset-e-0" : "inset-s-0"} ${width} max-w-[calc(100vw-2rem)]
           bg-white rounded-xl shadow-xl border border-primary/10
           origin-top
           transition-all duration-200 ease-out
