@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:booking": "node --test tests/booking-meals.test.mjs",
+    "test:profile": "node --test tests/profile-api.test.mjs",
     "test:auth": "node --experimental-strip-types --test tests/registration-schema.test.mjs tests/registration.test.mjs tests/registration-api.test.mjs tests/registration-client.test.mjs tests/login-api.test.mjs tests/auth-storage.test.mjs"
   },
   "dependencies": {

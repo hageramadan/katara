@@ -16,6 +16,7 @@ type SelectFieldProps = {
   disabled?: boolean;
   error?: string;
   name?: string;
+  floatingLabel?: boolean;
 };
 
 export default function SelectField({
@@ -29,9 +30,11 @@ export default function SelectField({
   disabled = false,
   error,
   name,
+  floatingLabel = false,
 }: SelectFieldProps) {
   const { lang } = useApp();
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -43,6 +46,7 @@ export default function SelectField({
     placeholder ?? (lang === "ar" ? "اختر..." : "Select...");
 
   const selected = options.find((o) => o.value === value);
+  const isFloating = focused || open || value !== "";
 
   // إغلاق عند الضغط برّه
   useEffect(() => {
@@ -68,11 +72,17 @@ export default function SelectField({
   }, []);
 
   return (
-    <div ref={ref} className="relative min-w-0" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    <div ref={ref} className="relative min-w-0" onFocus={() => setFocused(true)} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        setOpen(false);
+        setFocused(false);
+      }
     }}>
+      <div className="relative">
       {/* ==================== Label ==================== */}
-      <label htmlFor={id} className="block text-xs md:text-sm font-semibold text-[#1E2A3A] mb-2">
+      <label htmlFor={id} className={floatingLabel
+        ? `absolute inset-s-3 z-10 pointer-events-none bg-[#FAFCFE] px-1.5 transition-all duration-200 ease-out ${isFloating ? "top-0 -translate-y-1/2 text-[11px] md:text-xs font-semibold" : "top-1/2 -translate-y-1/2 text-sm md:text-base font-medium"} ${error ? "text-[#D1454A]" : focused || open ? "text-[#0D154B]" : "text-[#6F7E89]"}`
+        : "block text-xs md:text-sm font-semibold text-[#1E2A3A] mb-2"}>
         {label}
         {required && <span className="text-[#D1454A] font-bold ms-1">*</span>}
       </label>
@@ -90,19 +100,19 @@ export default function SelectField({
         className={`
           w-full flex items-center justify-between gap-2
           bg-[#FAFCFE] rounded-[10px]
-          px-4 py-3 border
-          text-sm md:text-sm font-medium
+          px-4 border font-medium
+          ${floatingLabel ? "pt-6 pb-2 text-sm md:text-base" : "py-3 text-sm md:text-sm"}
           outline-none transition
           cursor-pointer text-start disabled:cursor-not-allowed disabled:opacity-60
           ${
-            open
+            open || (floatingLabel && focused)
               ? "border-[#0D154B] ring-2 ring-[#0D154B]/10"
               : error ? "border-[#D1454A]" : "border-[#DCE3EC] hover:border-[#0D154B]/40"
           }
           ${selected ? "text-[#0D154B]" : "text-gray-400"}
         `}
       >
-        <span className="truncate">
+        <span className={`truncate ${floatingLabel && !isFloating ? "opacity-0" : ""}`}>
           {selected ? selected.label : defaultPlaceholder}
         </span>
         <FiChevronDown
@@ -177,6 +187,7 @@ export default function SelectField({
           })}
         </ul>
       </div>}
+      </div>
 
       {/* ==================== Helper ==================== */}
       {error && <p id={`${id}-error`} className="mt-1.5 text-xs text-[#D1454A]">{error}</p>}

@@ -107,7 +107,29 @@ without calling `/api/auth/session`. It updates the navbar and profile sidebar
 and synchronizes changes across tabs. This metadata
 is for display only, never for authorization. Future protected API requests must
 forward `katara_session` as a bearer token and let the upstream API validate it.
-Profile sections still use their existing data sources.
+Other profile sections still use their existing data sources.
+
+## Personal information API
+
+`app/profile/personal-info/page.tsx` loads member information using
+`GET /member/profile` through `lib/profile/api.ts`. Requests use the public API
+base URL above, `Accept-Language`, and the bearer token stored at login.
+Personal details, contact information, and both travel documents populate the
+form; nullable document fields become empty inputs. Loading failures offer retry.
+Nationality choices use the member registration schema's `country_id` options,
+preserving the API IDs and the current profile nationality when options fail.
+
+Save sends all current form fields as JSON to `POST /member/profile`, preserving
+unchanged values even when only one field was edited, with
+`_method: "put"`. Nationality uses `country_id`; dates use `YYYY-MM-DD`, and
+cleared optional document fields use `null`. Phone and document numbers remain
+strings. The form prevents duplicate submissions, keeps edits on failure, and
+shows API validation messages next to fields. Successful saves update the public
+account name and contact metadata in the navbar and sidebar. This integration
+supports member accounts; other account types require their own profile APIs.
+The upstream must permit authenticated GET and JSON POST requests through CORS.
+
+Run `npm run test:profile` for the profile API contract and error handling tests.
 
 Run `npm run test:auth` with Node.js 22.6+ to check schemas, registration, login,
 and session cookies using mocked upstream responses.
