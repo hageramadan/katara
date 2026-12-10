@@ -8,6 +8,7 @@ import FloatingLabelInput from "@/components/auth/common/FloatingLabelInput";
 import FloatingLabelDate from "@/components/auth/common/FloatingLabelDate";
 import FloatingLabelPhone from "@/components/auth/common/FloatingLabelPhone";
 import { MdVpnKey } from "react-icons/md";
+import Link from "next/link";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import SelectField from "@/components/auth/common/SelectField";
 import { useRegistrationFields } from "@/lib/auth/use-registration-fields";
@@ -283,13 +284,13 @@ function PersonalInfoForm({ user, profile }: { user: RegistrationUser; profile: 
 
       {/* Footer */}
       <div className="p-6 md:p-8 bg-[#FAFCFE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <button
-          type="button"
+        <Link
+          href="/profile/settings#password-change"
           className="inline-flex cursor-pointer items-center justify-center gap-2 border-2 border-[#0D154B] text-[#0D154B] font-semibold text-sm md:text-base px-6 py-3 rounded-xl hover:bg-[#0D154B] hover:text-white transition"
         >
           <MdVpnKey className="text-2xl" />
           {lang === "ar" ? "تغيير كلمة المرور" : "Change Password"}
-        </button>
+        </Link>
         <button
           type="submit"
           className="inline-flex items-center cursor-pointer justify-center gap-2 bg-[#0D154B] text-white font-bold text-sm md:text-base px-10 py-3 rounded-xl hover:opacity-90 active:scale-[0.99] transition"

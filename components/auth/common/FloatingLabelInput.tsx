@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useApp } from "@/context/AppContext";
 
 type FloatingLabelInputProps = {
@@ -13,6 +13,9 @@ type FloatingLabelInputProps = {
   className?: string;
   disabled?: boolean;
   showPasswordToggle?: boolean;
+  name?: string;
+  autoComplete?: string;
+  onBlur?: () => void;
 };
 
 export default function FloatingLabelInput({
@@ -26,8 +29,12 @@ export default function FloatingLabelInput({
   className = "",
   disabled,
   showPasswordToggle = false,
+  name,
+  autoComplete,
+  onBlur,
 }: FloatingLabelInputProps) {
   const [focused, setFocused] = useState(false);
+  const id = useId();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const { lang } = useApp();
 
@@ -38,11 +45,17 @@ export default function FloatingLabelInput({
     <div className={className}>
       <div className="relative">
         <input
+          id={id}
+          name={name}
+          autoComplete={autoComplete}
+          aria-label={label}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error || helper ? `${id}-feedback` : undefined}
           type={showPasswordToggle && passwordVisible ? "text" : type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={() => { setFocused(false); onBlur?.(); }}
           disabled={disabled}
           placeholder=" "
           className={`
@@ -80,6 +93,7 @@ export default function FloatingLabelInput({
 
         {/* 🏷️ Label على الحد */}
         <label
+          htmlFor={id}
           className={`
             absolute pointer-events-none
             bg-[#FAFCFE] px-1.5
@@ -114,6 +128,8 @@ export default function FloatingLabelInput({
       {/* Helper / Error */}
       {(helper || error) && (
         <p
+          id={`${id}-feedback`}
+          aria-live="polite"
           className={`
             text-[11px] md:text-xs mt-1.5
             ${error ? "text-[#D1454A] font-medium" : "text-gray-400"}

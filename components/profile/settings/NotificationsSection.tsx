@@ -43,6 +43,9 @@ function NotificationToggle({
 
 export default function NotificationsSection({ contact }: NotificationsSectionProps) {
   const { lang } = useApp();
+  const unavailable = lang === "ar" ? "غير متاح" : "Not available";
+  const email = contact.email || unavailable;
+  const phone = contact.phone || unavailable;
   const [prefs, setPrefs] = useState<NotificationPreferences>(initialPrefs);
   const toggle = (key: keyof NotificationPreferences) => {
     setPrefs((previous) => ({ ...previous, [key]: !previous[key] }));
@@ -81,7 +84,7 @@ export default function NotificationsSection({ contact }: NotificationsSectionPr
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-[#6F7E89] md:text-sm">
             {lang === "ar" ? "سنرسل رسائل البريد الإلكتروني المحددة إلى" : "We’ll send the selected emails to"}{" "}
-            <span className="font-semibold text-[#172B35]" dir="ltr">{contact.email}</span>.
+            <span className="break-all font-semibold text-[#172B35]" dir="ltr">{email}</span>.
           </p>
         </div>
 
@@ -114,7 +117,8 @@ export default function NotificationsSection({ contact }: NotificationsSectionPr
           <ContactRow
             icon={<FiMail />}
             label={lang === "ar" ? "البريد الإلكتروني" : "Email"}
-            value={contact.email}
+            value={email}
+            dir="ltr"
             lang={lang}
             enabled={prefs.flightEmail}
             onToggle={() => toggle("flightEmail")}
@@ -122,7 +126,7 @@ export default function NotificationsSection({ contact }: NotificationsSectionPr
           <ContactRow
             icon={<FiPhone />}
             label={lang === "ar" ? "رسالة نصية (حالة الرحلة)" : "Text message (flight status)"}
-            value={contact.phone}
+            value={phone}
             dir="ltr"
             lang={lang}
             enabled={prefs.flightSms}

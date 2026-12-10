@@ -111,6 +111,16 @@ Other profile sections still use their existing data sources.
 
 ## Personal information API
 
+The personal information page's Change Password link opens account security at
+`/profile/settings#password-change`. The form posts JSON to
+`POST /auth/password-change` with `old_password`, `new_password`, and
+`new_password_confirmation`, using the stored bearer token and selected language.
+Passwords are sent exactly as entered, are never logged or saved locally, and
+are cleared from the form after success. Existing requirements of ten characters
+and one uppercase letter remain in place. Validation failures retain the inputs
+and show field errors; pending submissions lock the form to prevent duplicates.
+Password-change contract tests run as part of `npm run test:auth`.
+
 `app/profile/personal-info/page.tsx` loads member information using
 `GET /member/profile` through `lib/profile/api.ts`. Requests use the public API
 base URL above, `Accept-Language`, and the bearer token stored at login.
