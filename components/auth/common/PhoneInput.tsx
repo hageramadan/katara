@@ -46,6 +46,7 @@ const phonePlaceholders: Record<string, { ar: string; en: string }> = {
 };
 
 type PhoneInputProps = {
+  variant?: "default" | "recovery";
   label: string;
   required?: boolean;
   value: string;
@@ -65,6 +66,7 @@ type PhoneInputProps = {
 };
 
 export default function PhoneInput({
+  variant = "default",
   label,
   required,
   value,
@@ -82,6 +84,7 @@ export default function PhoneInput({
   dialCodeError,
   validateLength = true,
 }: PhoneInputProps) {
+  const recovery = variant === "recovery";
   const { lang, dir } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -149,9 +152,9 @@ export default function PhoneInput({
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       {/* ==================== Label ==================== */}
-      <label htmlFor={id} className="block text-xs md:text-sm font-semibold text-[#1E2A3A] mb-2">
+      <label htmlFor={id} className={recovery ? "mb-2 block text-sm font-medium text-[#163B45]" : "block text-xs md:text-sm font-semibold text-[#1E2A3A] mb-2"}>
         {label}
-        {required && <span className="text-[#D1454A] font-bold ms-1">*</span>}
+        {required && !recovery && <span className="text-[#D1454A] font-bold ms-1">*</span>}
       </label>
 
       {/* ==================== Phone Row ==================== */}
@@ -160,6 +163,7 @@ export default function PhoneInput({
         className={`
           flex items-stretch bg-[#FAFCFE] border rounded-[10px] overflow-hidden
           transition
+          ${recovery ? "h-[48px] rounded-lg! border-[#E1E9F0]" : ""}
           ${hasError ? "border-[#D1454A]" : "border-[#DCE3EC] focus-within:border-[#0D154B] focus-within:ring-2 focus-within:ring-[#0D154B]/10"}
         `}
       >
@@ -171,19 +175,20 @@ export default function PhoneInput({
           aria-controls={`${id}-countries`}
           aria-describedby={dialCodeError ? `${id}-code-error` : undefined}
           onClick={() => setOpen(!open)}
-          className="
+          className={`
             flex items-center gap-1.5
             ps-3 pe-2 py-3
             border-e border-[#DCE3EC]
             bg-transparent hover:bg-[#0D154B]/5
             transition cursor-pointer shrink-0
-          "
+            ${recovery ? "border-e-0! py-2!" : ""}
+          `}
         >
           <FlagIcon
             code={currentCountry.code}
             className="w-6 h-4 rounded-sm shadow-sm"
           />
-          <span className="text-[#0D154B] text-sm md:text-base font-semibold">
+          <span className={recovery ? "text-sm text-[#163B45]" : "text-[#0D154B] text-sm md:text-base font-semibold"}>
             {currentCountry.dialCode}
           </span>
           <FiChevronDown
@@ -208,13 +213,14 @@ export default function PhoneInput({
           value={value}
           onChange={(e) => onValueChange(formatPhone(e.target.value))}
           placeholder={placeholder ?? dynamicPlaceholder}
-          className="
+          className={`
             flex-1 bg-transparent
             px-4 py-3
             text-[#0D154B] text-sm md:text-base font-medium
             outline-none
             min-w-0
-          "
+            ${recovery ? `px-2! py-2! text-[16px]! placeholder:text-[#B4CADF] ${dir === "rtl" ? "text-right" : "text-left"}` : ""}
+          `}
         />
       </div>
 
@@ -280,8 +286,8 @@ export default function PhoneInput({
       )}
 
       {/* ==================== Helper / Error ==================== */}
-      {dialCodeError && <p id={`${id}-code-error`} className="mt-1.5 text-xs text-[#D1454A]">{dialCodeError}</p>}
-      {error ? <p id={`${id}-error`} className="mt-1.5 text-xs text-[#D1454A]">{error}</p> : isInvalid ? (
+      {dialCodeError && <p id={`${id}-code-error`} className={`mt-1.5 text-[#D1454A] ${recovery ? "text-sm" : "text-xs"}`}>{dialCodeError}</p>}
+      {error ? <p id={`${id}-error`} className={`mt-1.5 text-[#D1454A] ${recovery ? "text-sm" : "text-xs"}`}>{error}</p> : isInvalid ? (
         <p className="text-[11px] md:text-xs text-[#D1454A] mt-1.5 font-medium">
           {lang === "ar"
             ? `يجب أن يكون الرقم ${maxDigits} أرقام`
