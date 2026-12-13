@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FiCheck, FiCheckCircle, FiClock, FiMapPin, FiXCircle } from "react-icons/fi";
 import { useApp } from "@/context/AppContext";
 import { useNotifications } from "@/context/NotificationsContext";
-import { filterNotifications, isNotificationUnread, notifications, type NotificationFilter } from "@/lib/notifications";
+import { filterNotifications, isNotificationUnread, notifications, type NotificationFilter, type NotificationOfferFilter } from "@/lib/notifications";
 
 const tabs: { id: NotificationFilter; ar: string; en: string }[] = [
   { id: "all", ar: "الكل", en: "All" },
@@ -14,19 +14,25 @@ const tabs: { id: NotificationFilter; ar: string; en: string }[] = [
   { id: "occasions", ar: "مناسبات", en: "Occasions" },
 ];
 const icons = { delay: FiClock, gate: FiMapPin, confirmed: FiCheckCircle, cancelled: FiXCircle };
+const offerTabs: { id: NotificationOfferFilter; ar: string; en: string }[] = [
+  { id: "discounts", ar: "خصومات", en: "Discounts" },
+  { id: "packages", ar: "باكدجات", en: "Packages" },
+  { id: "promotions", ar: "عروض", en: "Offers" },
+];
 const iconColors = { delay: "bg-[#5C4700] text-[#D2B34B]", gate: "bg-[#273C49] text-[#B3CBD3]", confirmed: "bg-[#D1F2F3] text-[#69B942]", cancelled: "bg-[#541800] text-[#B64B1D]" };
 
 export default function NotificationsPanel({ initialFilter = "all" }: { initialFilter?: NotificationFilter }) {
   const { lang, dir } = useApp();
   const { readIds, markRead, unreadCount } = useNotifications();
   const [filter, setFilter] = useState<NotificationFilter>(initialFilter);
+  const [offerFilter, setOfferFilter] = useState<NotificationOfferFilter>("discounts");
   const [selected, setSelected] = useState<string[]>([]);
   const [allView, setAllView] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const ar = lang === "ar";
   const selecting = selected.length > 0;
-  const items = filterNotifications(filter, readIds).filter((item) => filter !== "flights" || item.kind === "delay");
+  const items = filterNotifications(filter, readIds, offerFilter).filter((item) => filter !== "flights" || item.kind === "delay");
 
   function toggleSelection(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
@@ -51,7 +57,10 @@ export default function NotificationsPanel({ initialFilter = "all" }: { initialF
           </button>;
         })}
       </div>
-      {filter === "offers" ? <div className="py-5">
+      {filter === "offers" && <div role="group" aria-label={ar ? "تصفية العروض" : "Filter offers"} className="grid grid-cols-3 items-center gap-2 border-b border-[#D2D2D2] px-4 py-4 sm:px-6">
+        {offerTabs.map((tab) => <button key={tab.id} type="button" aria-pressed={offerFilter === tab.id} onClick={() => { setOfferFilter(tab.id); setCopied(false); setCopyError(false); setSelected([]); }} className={`min-h-11 min-w-0 justify-self-center rounded-full px-3 text-xs sm:text-sm ${offerFilter === tab.id ? "bg-[#A4A4A4] text-[#7398F8]" : "text-[#A4A4A4]"}`}>{tab[lang]}</button>)}
+      </div>}
+      {filter === "offers" ? items.length === 0 ? <EmptyNotifications /> : <div className="py-5">
         <div className="rounded-s-xl bg-gradient-to-l from-[#DFDFDF] to-white px-3 py-4 text-xs leading-relaxed text-[#666] sm:px-6 sm:py-3 sm:text-xs">
           <h2 className="mb-3 text-sm font-bold sm:mb-2 sm:text-xs">{ar ? "كود الخصم" : "Discount code"}</h2>
           <div className="grid grid-cols-[auto_auto_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-[11px] leading-5 sm:flex sm:text-xs">
@@ -63,7 +72,7 @@ export default function NotificationsPanel({ initialFilter = "all" }: { initialF
           {copyError && <p role="alert" className="text-red-600">{ar ? "تعذر النسخ" : "Copy failed"}</p>}
         </div>
       </div> : filter === "occasions" ? <BirthdayCard /> : <div>
-        {items.length === 0 && <p role="status" className="px-6 py-12 text-center text-sm text-[#A4A4A4]">{ar ? "لا توجد إشعارات" : "No notifications"}</p>}
+        {items.length === 0 && <EmptyNotifications />}
         {(["today", "yesterday"] as const).map((day) => {
           const dayItems = items.filter((item) => item.day === day && item.kind !== "offer" && item.kind !== "birthday");
           if (!dayItems.length) return null;
@@ -104,6 +113,16 @@ export default function NotificationsPanel({ initialFilter = "all" }: { initialF
       </footer>
     </section>
   );
+}
+
+function EmptyNotifications() {
+  const { lang } = useApp();
+  const ar = lang === "ar";
+  return <div role="status" className="flex min-h-36 flex-col items-center justify-center gap-2 px-5 py-8 text-center text-[#666]">
+    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-[#244653] text-[#B4CDD1]"><FiClock className="size-5" /></span>
+    <p className="text-sm font-bold">{ar ? "لا توجد إشعارات" : "No notifications"}</p>
+    <p className="text-xs leading-6">{ar ? "ستظهر الإشعارات هنا عند وصولها" : "Notifications will appear here when they arrive"}</p>
+  </div>;
 }
 
 function BirthdayCard() {

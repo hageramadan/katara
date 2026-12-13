@@ -31,3 +31,13 @@ test("category filters remain independent of read state", () => {
     assert.ok(items.every((item) => item.category === category));
   }
 });
+
+test("offer subfilters show the discount only under discounts and keep other categories independent", () => {
+  assert.deepEqual(filterNotifications("offers", [], "discounts").map((item) => item.id), ["kuwait-offer"]);
+  assert.deepEqual(filterNotifications("offers", [], "packages"), []);
+  assert.deepEqual(filterNotifications("offers", [], "promotions"), []);
+  const readIds = notifications.map((item) => item.id);
+  assert.deepEqual(filterNotifications("offers", readIds, "discounts"), filterNotifications("offers", [], "discounts"));
+  assert.deepEqual(filterNotifications("offers", []).map((item) => item.id), ["kuwait-offer"]);
+  assert.deepEqual(filterNotifications("flights", [], "packages"), filterNotifications("flights", []));
+});
