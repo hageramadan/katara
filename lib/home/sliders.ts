@@ -1,13 +1,9 @@
-import { readStoredAuthToken } from "../auth/storage";
-
 export type HomeSlide = { id: string; title: string; description: string; image: string | null };
 
 export async function getHomeSlides(language: "ar" | "en", signal?: AbortSignal): Promise<HomeSlide[]> {
   const base = process.env.NEXT_PUBLIC_KATARA_API_BASE_URL ?? "https://katara.tawajood.com/api";
-  const token = readStoredAuthToken();
   const headers: Record<string, string> = { Accept: "application/json", "Accept-Language": language };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`${base.replace(/\/$/, "")}/v1/sliders`, {
+  const response = await fetch(`${base.replace(/\/$/, "")}/sliders`, {
     headers, credentials: "omit", cache: "no-store",
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   });

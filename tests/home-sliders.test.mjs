@@ -14,11 +14,11 @@ function storage(t, token) {
   t.after(() => { if (previous) Object.defineProperty(globalThis, "window", previous); else delete globalThis.window; });
 }
 
-test("fetches home slides with the stored bearer token and requested language, preserving API order and null images", async (t) => {
+test("fetches home slides without authorization even when a token is stored, preserving language, order and null images", async (t) => {
   storage(t, "slider-test-token");
   t.mock.method(globalThis, "fetch", async (url, init) => {
-    assert.equal(url, "https://katara.tawajood.com/api/v1/sliders");
-    assert.equal(init.headers.Authorization, "Bearer slider-test-token");
+    assert.equal(url, "https://katara.tawajood.com/api/sliders");
+    assert.equal(init.headers.Authorization, undefined);
     assert.equal(init.headers["Accept-Language"], "ar");
     assert.equal(init.headers.Accept, "application/json");
     assert.equal(init.cache, "no-store");

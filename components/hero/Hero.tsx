@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { getHomeSlides, type HomeSlide } from "@/lib/home/sliders";
@@ -22,6 +22,7 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
   const [slides, setSlides] = useState<HomeSlide[]>([]);
   const [index, setIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(true);
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
   const ar = language === "ar";
   const slide = slides[index];
   useEffect(() => {
@@ -41,13 +42,42 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
   useEffect(() => {
     if (slides.length < 2 || reducedMotion) return;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") setIndex((current) => (current + 1) % slides.length);
+      if (document.visibilityState === "visible" && !swipe.current) setIndex((current) => (current + 1) % slides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [slides.length, reducedMotion]);
+  }, [slides.length, reducedMotion, index]);
+
+  function startSwipe(event: TouchEvent<HTMLElement>) {
+    swipe.current = null;
+    if (slides.length < 2 || event.touches.length !== 1 ||
+      (event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [data-no-hero-swipe]"))) return;
+    const touch = event.touches[0];
+    swipe.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+  }
+  function trackSwipe(event: TouchEvent<HTMLElement>) {
+    const start = swipe.current;
+    if (!start) return;
+    const touch = Array.from(event.touches).find((item) => item.identifier === start.id);
+    if (event.touches.length !== 1 || !touch ||
+      (Math.abs(touch.clientY - start.y) > 12 && Math.abs(touch.clientY - start.y) > Math.abs(touch.clientX - start.x))) {
+      swipe.current = null;
+    }
+  }
+  function finishSwipe(event: TouchEvent<HTMLElement>) {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || event.touches.length) return;
+    const touch = Array.from(event.changedTouches).find((item) => item.identifier === start.id);
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const direction = (dx < 0 ? 1 : -1) * (ar ? -1 : 1);
+    setIndex((current) => (current + direction + slides.length) % slides.length);
+  }
 
   return (
-    <section aria-label={ar ? "عروض الصفحة الرئيسية" : "Home highlights"} aria-roledescription={ar ? "عارض شرائح" : "carousel"} className="relative flex min-h-[560px] flex-col rounded-2xl m-3 sm:m-5 lg:min-h-187.5">
+    <section onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { swipe.current = null; }} aria-label={ar ? "عروض الصفحة الرئيسية" : "Home highlights"} aria-roledescription={ar ? "عارض شرائح" : "carousel"} className="relative flex min-h-[560px] flex-col rounded-2xl m-3 sm:m-5 lg:min-h-187.5">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center rounded-2xl"
@@ -66,7 +96,7 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
         <MainTabs active={activeTab} onChange={setActiveTab} />
 
         {/* Sub Tabs + Forms */}
-        <div className="w-full container mt-5 sm:mt-6">
+        <div data-no-hero-swipe className="w-full container mt-5 sm:mt-6">
           <SubTabs active={activeSubTab} onChange={setActiveSubTab} />
 
           <div className="bg-white rounded-2xl lg:rounded-t-none shadow-2xl p-3 sm:p-5 lg:p-6 mt-0">
