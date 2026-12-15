@@ -1,54 +1,27 @@
 "use client";
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { getFeaturedDestinations, type FeaturedDestination } from "@/lib/home/featured-destinations";
 import { useApp } from "@/context/AppContext";
 
-const destinations = [
-  {
-    id: 1,
-    image: "/images/destinations/istanbul.png",
-    price: 12,
-    ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-  {
-    id: 2,
-    image: "/images/destinations/dubai.png",
-    price: 12,
-    ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-  {
-    id: 3,
-    image: "/images/destinations/cairo.png",
-    price: 12,
-     ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-  {
-    id: 4,
-    image: "/images/destinations/cairo.png",
-    price: 12,
-     ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-  {
-    id: 5,
-    image: "/images/destinations/paris.png",
-    price: 12,
-     ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-  {
-    id: 6,
-    image: "/images/destinations/bali.png",
-    price: 12,
-     ar: "الكويت إلى إسطنبول",
-    en: "Kuwait to Istanbul",
-  },
-];
-
 export default function TopDestinations() {
-  const { lang } = useApp();
+  const { lang, currency } = useApp();
+  return <Destinations key={lang + "-" + currency} lang={lang} currency={currency} />;
+}
+
+function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string }) {
+  const [destinations, setDestinations] = useState<FeaturedDestination[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    getFeaturedDestinations(lang, currency, controller.signal).then((items) => {
+      if (!controller.signal.aborted) setDestinations(items);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [lang, currency]);
+  if (destinations?.length === 0) return null;
 
   return (
     <section className="py-5 md:py-12 px-4 bg-white">
@@ -62,7 +35,12 @@ export default function TopDestinations() {
 
         {/* ============ Cards Grid ============ */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-          {destinations.map((dest) => (
+          {destinations === null && <p role="status" className="col-span-full text-gray-500">
+            {failed
+              ? (lang === "ar" ? "تعذر تحميل الوجهات حاليًا" : "Unable to load destinations right now")
+              : (lang === "ar" ? "جاري تحميل الوجهات..." : "Loading destinations...")}
+          </p>}
+          {destinations?.map((dest) => (
             <div
               key={dest.id}
               className="
@@ -72,13 +50,7 @@ export default function TopDestinations() {
               "
             >
               {/* ============ Background Image ============ */}
-              <Image
-                src={dest.image}
-                alt={lang === "ar" ? dest.ar : dest.en}
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
-                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 33vw"
-              />
+              <DestinationImage key={dest.image} image={dest.image} title={dest.title} />
 
               {/* ============ Gradient Overlay ============ */}
               <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
@@ -86,18 +58,18 @@ export default function TopDestinations() {
               {/* ============ Content ============ */}
               <div className="absolute inset-0 flex flex-col justify-end p-3 md:p-6">
                 {/* Price Badge */}
-                <div className="flex justify-start mb-1.5 lg:mb-3">
+                {dest.starting_price && <div className="flex justify-start mb-1.5 lg:mb-3">
                   <span className="bg-white text-[#4A4A4A] text-xs sm:text-sm md:text-base font-medium px-3 sm:px-4 py-1.5 rounded-full shadow-md">
                     {lang === "ar" ? "إبتداء من" : "Starting from"}{" "}
                     <span >
-                      {dest.price} KWD
+                      <bdi>{dest.starting_price.formatted}</bdi>
                     </span>
                   </span>
-                </div>
+                </div>}
 
                 {/* Destination Name */}
                 <h3 className="text-white text-xs sm:text-sm lg:text-lg mt-2 font-bold text-start">
-                  {lang === "ar" ? dest.ar : dest.en}
+                  {dest.title}
                 </h3>
               </div>
             </div>
@@ -106,4 +78,18 @@ export default function TopDestinations() {
       </div>
     </section>
   );
+}
+
+function DestinationImage({ image, title }: { image: string | null; title: string }) {
+  const [failed, setFailed] = useState(false);
+  const remote = Boolean(image && !failed);
+  return <Image
+    src={remote ? image! : "/images/destinations/istanbul.png"}
+    alt={title}
+    fill
+    unoptimized={remote}
+    onError={remote ? () => setFailed(true) : undefined}
+    className="object-cover transition-transform duration-500 group-hover:scale-110"
+    sizes="(max-width: 1024px) 50vw, 33vw"
+  />;
 }
