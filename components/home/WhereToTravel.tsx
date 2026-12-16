@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { getCachedTravelOffers, loadTravelOffers, type TravelOffersData } from "@/lib/home/travel-offers";
 import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { FiCheck } from "react-icons/fi";
-import { countries } from "@/lib/countries";
 import Dropdown from "@/components/ui/Dropdown";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import * as Flags from "country-flag-icons/react/3x2";
 
 // ============ FlagIcon Component ============
@@ -22,141 +23,45 @@ const FlagIcon = ({
   return Flag ? <Flag className={className} /> : null;
 };
 
-// ============ Tabs ============
-const tabs = [
-  { key: "kuwait", ar: "الكويت", en: "Kuwait" },
-  { key: "jahra", ar: "الجهراء", en: "Jahra" },
-  { key: "farwaniya", ar: "الفروانية", en: "Farwaniya" },
-  { key: "ahmadi", ar: "الأحمدي", en: "Ahmadi" },
-];
-
-// ============ 3 مجموعات × 3 كروت = 9 كروت ============
-const dealsGroups = [
-  {
-    id: "group-1",
-    big: {
-      image: "/images/travel/dubai-big-1.jpg",
-      cityAr: "دبي",
-      cityEn: "Dubai",
-      dateAr: "من 14 أكتوبر حتي 15 ديسمبر",
-      dateEn: "14 Oct – 15 Dec",
-      priceAr: "إبتداء من 500 KWD",
-      priceEn: "Starting from 500 KWD",
-      metaAr: "ذهاب فقط / إقتصادية",
-      metaEn: "One Way / Economy",
-    },
-    smalls: [
-      {
-        id: "s1-1",
-        image: "/images/travel/dubai-1.jpg",
-        cityAr: "دبي",
-        cityEn: "Dubai",
-        dateAr: "من 14 أكتوبر حتي 15 ديسمبر",
-        dateEn: "14 Oct – 15 Dec",
-        priceAr: "إبتداء من 500 KWD",
-        priceEn: "Starting from 500 KWD",
-        metaAr: "ذهاب فقط / إقتصادية",
-        metaEn: "One Way / Economy",
-      },
-      {
-        id: "s1-2",
-        image: "/images/travel/dubai-2.jpg",
-        cityAr: "دبي",
-        cityEn: "Dubai",
-        dateAr: "من 14 أكتوبر حتي 15 ديسمبر",
-        dateEn: "14 Oct – 15 Dec",
-        priceAr: "إبتداء من 500 KWD",
-        priceEn: "Starting from 500 KWD",
-        metaAr: "ذهاب فقط / إقتصادية",
-        metaEn: "One Way / Economy",
-      },
-    ],
-  },
-  {
-    id: "group-2",
-    big: {
-      image: "/images/travel/istanbul-big.jpg",
-      cityAr: "إسطنبول",
-      cityEn: "Istanbul",
-      dateAr: "من 20 نوفمبر حتي 20 ديسمبر",
-      dateEn: "20 Nov – 20 Dec",
-      priceAr: "إبتداء من 350 KWD",
-      priceEn: "Starting from 350 KWD",
-      metaAr: "ذهاب وعودة / إقتصادية",
-      metaEn: "Round Trip / Economy",
-    },
-    smalls: [
-      {
-        id: "s2-1",
-        image: "/images/travel/istanbul-1.jpg",
-        cityAr: "إسطنبول",
-        cityEn: "Istanbul",
-        dateAr: "من 20 نوفمبر حتي 20 ديسمبر",
-        dateEn: "20 Nov – 20 Dec",
-        priceAr: "إبتداء من 350 KWD",
-        priceEn: "Starting from 350 KWD",
-        metaAr: "ذهاب وعودة / إقتصادية",
-        metaEn: "Round Trip / Economy",
-      },
-      {
-        id: "s2-2",
-        image: "/images/travel/dubai-1.jpg",
-        cityAr: "إسطنبول",
-        cityEn: "Istanbul",
-        dateAr: "من 20 نوفمبر حتي 20 ديسمبر",
-        dateEn: "20 Nov – 20 Dec",
-        priceAr: "إبتداء من 350 KWD",
-        priceEn: "Starting from 350 KWD",
-        metaAr: "ذهاب وعودة / إقتصادية",
-        metaEn: "Round Trip / Economy",
-      },
-    ],
-  },
-  {
-    id: "group-3",
-    big: {
-      image: "/images/travel/london-big.png",
-      cityAr: "لندن",
-      cityEn: "London",
-      dateAr: "من 1 يناير حتي 28 فبراير",
-      dateEn: "1 Jan – 28 Feb",
-      priceAr: "إبتداء من 850 KWD",
-      priceEn: "Starting from 850 KWD",
-      metaAr: "ذهاب وعودة / إقتصادية",
-      metaEn: "Round Trip / Economy",
-    },
-    smalls: [
-      {
-        id: "s3-1",
-        image: "/images/travel/london-1.jpg",
-        cityAr: "لندن",
-        cityEn: "London",
-        dateAr: "من 1 يناير حتي 28 فبراير",
-        dateEn: "1 Jan – 28 Feb",
-        priceAr: "إبتداء من 850 KWD",
-        priceEn: "Starting from 850 KWD",
-        metaAr: "ذهاب وعودة / إقتصادية",
-        metaEn: "Round Trip / Economy",
-      },
-      {
-        id: "s3-2",
-        image: "/images/travel/london-2.jpg",
-        cityAr: "لندن",
-        cityEn: "London",
-        dateAr: "من 1 يناير حتي 28 فبراير",
-        dateEn: "1 Jan – 28 Feb",
-        priceAr: "إبتداء من 850 KWD",
-        priceEn: "Starting from 850 KWD",
-        metaAr: "ذهاب وعودة / إقتصادية",
-        metaEn: "Round Trip / Economy",
-      },
-    ],
-  },
-];
-
 export default function WhereToTravel() {
-  const { lang, country, setCountry } = useApp();
-  const [activeTab, setActiveTab] = useState("kuwait");
+  const { lang, currency, country } = useApp();
+  const [offerCountry, setOfferCountry] = useState<string | null>(null);
+  const [originCityId, setOriginCityId] = useState<number | undefined>(undefined);
+  const [previousData, setPreviousData] = useState<TravelOffersData | null>(null);
+  const selectedCountry = offerCountry ?? country.code;
+  return <TravelOffers key={lang + currency + selectedCountry + originCityId} countryCode={selectedCountry} originCityId={originCityId} previousData={previousData} onLoaded={setPreviousData}
+    onCountryChange={(code) => { setOfferCountry(code); setOriginCityId(undefined); }} onOriginChange={setOriginCityId} />;
+}
+
+function TravelOffers({ countryCode, originCityId, onCountryChange, onOriginChange, previousData, onLoaded }: {
+  previousData: TravelOffersData | null; onLoaded: (data: TravelOffersData) => void;
+  countryCode: string; originCityId?: number; onCountryChange: (code: string) => void; onOriginChange: (id: number) => void;
+}) {
+  const { lang, currency } = useApp();
+  const [data, setData] = useState<TravelOffersData | null>(() => getCachedTravelOffers(lang, currency, countryCode, originCityId));
+  const availableCountries = data?.countries ?? previousData?.countries ?? [];
+  const selectedCountryCode = data?.selected_country ?? countryCode;
+  const offers = data?.offers ?? null;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    loadTravelOffers(lang, currency, countryCode, originCityId).then((items) => {
+      if (!controller.signal.aborted) { setData(items); onLoaded(items); }
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [lang, currency, countryCode, originCityId, onLoaded]);
+  const deals = (offers ?? []).map((offer) => ({
+    id: offer.id, image: offer.image, city: offer.destination_name,
+    date: [offer.start_date, offer.end_date].filter(Boolean).join(" – "),
+    price: offer.starting_price ? (lang === "ar" ? "ابتداء من " : "Starting from ") + offer.starting_price.formatted : "",
+    meta: [offer.trip_type_label, offer.cabin_class_label].filter(Boolean).join(" / "),
+  }));
+  const dealsGroups = [];
+  for (let index = 0; index < deals.length; index += 3) {
+    dealsGroups.push({ id: deals[index].id, big: deals[index], smalls: deals.slice(index + 1, index + 3) });
+  }
 
   return (
     <section className="w-full overflow-x-clip bg-white px-3 py-7 sm:px-4 md:py-16">
@@ -168,39 +73,24 @@ export default function WhereToTravel() {
 
         {/* ============ Tabs + Country Dropdown ============ */}
         <div className="mb-0 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Tabs — scroll أفقي على الموبايل */}
-          <div className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7">
-            {tabs.map((tab) => {
-              const active = tab.key === activeTab;
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`
-                    pb-2 text-xs whitespace-nowrap transition cursor-pointer shrink-0 sm:pb-3 sm:text-sm md:pb-5 md:text-lg
-                    ${
-                      active
-                        ? "text-[#0D154B] font-extrabold border-b-2 border-[#0D154B]"
-                        : "text-[#1D1D1D] hover:text-[#0D0D0D] font-semibold"
-                    }
-                  `}
-                >
-                  {lang === "ar" ? tab.ar : tab.en}
-                </button>
-              );
-            })}
+          <div className="flex min-w-0 flex-1 gap-4 overflow-x-auto">
+            {data?.origin_cities.map((city) => <button key={city.id} type="button"
+              onClick={() => onOriginChange(city.id)}
+              aria-pressed={city.id === data.selected_origin_city_id}
+              className={"shrink-0 pb-3 text-sm " + (city.id === data.selected_origin_city_id ? "border-b-2 border-primary font-bold text-primary" : "text-gray-600")}>
+              {city.name}
+            </button>)}
           </div>
-
           {/* Country Dropdown */}
           <Dropdown
             width="w-[132px] sm:w-56"
-            className="w-[132px] shrink-0 sm:w-56"
-            triggerClassName="w-full justify-center bg-white/80 px-2 py-2 rounded-full border border-primary/20 shadow-sm hover:shadow-md transition text-[11px] sm:px-3 sm:text-xs md:text-sm"
+            className="w-max max-w-full shrink-0"
+            triggerClassName="w-full whitespace-nowrap [&>svg]:shrink-0 justify-center bg-white/80 px-2 py-2 rounded-full border border-primary/20 shadow-sm hover:shadow-md transition text-[11px] sm:px-3 sm:text-xs md:text-sm"
             trigger={
               <>
-                <span>{lang === "ar" ? country.nameAr : country.nameEn}</span>
+                <span className="whitespace-nowrap">{availableCountries.find((item) => item.code === selectedCountryCode)?.name ?? selectedCountryCode}</span>
                 <FlagIcon
-                  code={country.code}
+                  code={selectedCountryCode}
                   className="w-5 h-3.5 md:w-6 md:h-4 rounded-sm shadow-sm"
                 />
               </>
@@ -208,13 +98,15 @@ export default function WhereToTravel() {
           >
             {(close) => (
               <div className="max-h-72 overflow-y-auto py-1">
-                {countries.map((c) => {
-                  const active = c.code === country.code;
+                {availableCountries.map((c) => {
+                  const active = c.code === selectedCountryCode;
                   return (
                     <button
                       key={c.code}
+                      onPointerEnter={() => { void loadTravelOffers(lang, currency, c.code).catch(() => {}); }}
+                      onFocus={() => { void loadTravelOffers(lang, currency, c.code).catch(() => {}); }}
                       onClick={() => {
-                        setCountry(c);
+                        onCountryChange(c.code);
                         close();
                       }}
                       className={`
@@ -231,7 +123,7 @@ export default function WhereToTravel() {
                           code={c.code}
                           className="w-6 h-4 rounded-sm shadow-sm"
                         />
-                        <span>{lang === "ar" ? c.nameAr : c.nameEn}</span>
+                        <span>{c.name}</span>
                       </span>
                       {active && <FiCheck className="text-primary" />}
                     </button>
@@ -247,6 +139,10 @@ export default function WhereToTravel() {
 
         {/* ============ 3 Rows of Cards ============ */}
         <div className="flex flex-col gap-4 md:gap-5">
+          {offers === null && (failed
+            ? <p role="status" className="text-gray-500">{lang === "ar" ? "تعذر تحميل عروض السفر حاليًا" : "Unable to load travel offers right now"}</p>
+            : <div aria-busy="true" className="flex min-h-48 items-center justify-center"><LoadingSpinner /></div>)}
+          {offers?.length === 0 && <p role="status" className="text-gray-500">{lang === "ar" ? "لا توجد عروض سفر لهذه الدولة حاليًا" : "No travel offers for this country right now"}</p>}
           {dealsGroups.map((group) => (
             <div
               key={group.id}
@@ -254,31 +150,25 @@ export default function WhereToTravel() {
             >
               {/* ============ Big Card ============ */}
               <div className="group relative col-span-2 h-48 overflow-hidden rounded-2xl sm:h-64 md:h-80 lg:col-span-1 lg:h-107">
-                <Image
-                  src={group.big.image}
-                  alt={lang === "ar" ? group.big.cityAr : group.big.cityEn}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
+                <OfferImage image={group.big.image} title={group.big.city} />
                 <div className="absolute inset-0 bg-linear-to-t from-black/30 via-black/20 to-transparent" />
 
                 <div className="absolute inset-0 flex flex-col justify-end p-3 text-white sm:p-4 md:p-7">
                   <div className="flex items-end justify-between gap-2 sm:gap-3 md:gap-4">
                     <div className="flex min-w-0 flex-col gap-1 md:gap-2">
                       <h3 className="text-base sm:text-lg md:text-2xl lg:text-[32px] font-extrabold">
-                        {lang === "ar" ? group.big.cityAr : group.big.cityEn}
+                        {group.big.city}
                       </h3>
                       <p className="text-[10px] leading-snug sm:text-xs md:text-base lg:text-lg font-bold">
-                        {lang === "ar" ? group.big.dateAr : group.big.dateEn}
+                        {group.big.date}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1 text-end md:gap-2">
                       <p className="rounded-full bg-white px-2 py-1 text-[9px] font-semibold leading-tight text-[#4A4A4A] shadow-md sm:px-3 sm:text-xs md:px-4 md:py-1.5 md:text-base lg:text-lg">
-                        {lang === "ar" ? group.big.priceAr : group.big.priceEn}
+                        {group.big.price}
                       </p>
                       <p className="text-[10px] font-bold leading-tight text-white sm:text-xs md:text-base lg:text-lg">
-                        {lang === "ar" ? group.big.metaAr : group.big.metaEn}
+                        {group.big.meta}
                       </p>
                     </div>
                   </div>
@@ -293,28 +183,22 @@ export default function WhereToTravel() {
                     key={deal.id}
                     className="group relative h-48 overflow-hidden rounded-2xl sm:h-64 md:h-80 lg:h-107"
                   >
-                    <Image
-                      src={deal.image}
-                      alt={lang === "ar" ? deal.cityAr : deal.cityEn}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                    />
+                    <OfferImage image={deal.image} title={deal.city} />
                     <div className="absolute inset-0 bg-linear-to-t from-black/30 via-black/20 to-transparent" />
 
                     <div className="absolute inset-0 flex flex-col justify-end p-2.5 text-white sm:p-3 md:p-5">
                       <div className="flex flex-col gap-1 sm:gap-1.5 md:gap-2.5">
                         <h3 className="text-base sm:text-lg md:text-2xl lg:text-[32px] font-extrabold">
-                          {lang === "ar" ? deal.cityAr : deal.cityEn}
+                          {deal.city}
                         </h3>
                         <p className="text-[9px] leading-snug text-white sm:text-[10px] md:text-base lg:text-lg font-bold">
-                          {lang === "ar" ? deal.dateAr : deal.dateEn}
+                          {deal.date}
                         </p>
                         <p className="w-fit rounded-full bg-white px-2 py-1 text-[9px] font-semibold leading-tight text-[#4A4A4A] shadow-md sm:text-[10px] md:px-4 md:py-1.5 md:text-base lg:text-lg">
-                          {lang === "ar" ? deal.priceAr : deal.priceEn}
+                          {deal.price}
                         </p>
                         <p className="text-[9px] font-bold leading-tight text-white sm:text-[10px] md:text-base lg:text-lg">
-                          {lang === "ar" ? deal.metaAr : deal.metaEn}
+                          {deal.meta}
                         </p>
                       </div>
                       <DealActions lang={lang} compact />
@@ -349,4 +233,18 @@ function DealActions({ lang, compact = false }: { lang: string; compact?: boolea
       </div>
     </div>
   );
+}
+
+function OfferImage({ image, title }: { image: string | null; title: string }) {
+  const [failed, setFailed] = useState(false);
+  const remote = Boolean(image && !failed);
+  return <Image
+    src={remote ? image! : "/images/travel/dubai-big-1.jpg"}
+    alt={title}
+    fill
+    unoptimized={remote}
+    onError={remote ? () => setFailed(true) : undefined}
+    className="object-cover transition-transform duration-500 group-hover:scale-105"
+    sizes="(max-width: 1024px) 100vw, 50vw"
+  />;
 }

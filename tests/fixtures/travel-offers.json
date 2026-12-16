@@ -1,0 +1,152 @@
+{
+    "result": true,
+    "errNum": 200,
+    "message": "Operation completed successfully",
+    "data": {
+        "selected_country": "KW",
+        "selected_origin_city_id": 2807,
+        "countries": [
+            {
+                "code": "KW",
+                "name": "Kuwait"
+            },
+            {
+                "code": "SA",
+                "name": "Saudi Arabia"
+            },
+            {
+                "code": "AE",
+                "name": "United Arab Emirates"
+            }
+        ],
+        "origin_cities": [
+            {
+                "id": 2807,
+                "code": "KWI",
+                "name": "Kuwait"
+            }
+        ],
+        "offers": [
+            {
+                "id": 1,
+                "destination_name": "Istanbul",
+                "origin_code": "KWI",
+                "destination_code": "IST",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/1\/0266160abeb71f64ef3b3e84f1b3003fa7a455a0.png",
+                "starting_price": {
+                    "amount": 3822,
+                    "decimal": 38.219999999999998863131622783839702606201171875,
+                    "currency": "USD",
+                    "formatted": "38.22 USD"
+                },
+                "trip_type": "one_way",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0641\u0642\u0637",
+                "cabin_class": "economy",
+                "cabin_class_label": "\u0625\u0642\u062a\u0635\u0627\u062f\u064a\u0629",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 1
+            },
+            {
+                "id": 2,
+                "destination_name": "Dubai",
+                "origin_code": "KWI",
+                "destination_code": "DXB",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/2\/ba84d7e7145b9dba40b55ce2c838b519ba26654a.png",
+                "starting_price": {
+                    "amount": 14331,
+                    "decimal": 143.31000000000000227373675443232059478759765625,
+                    "currency": "USD",
+                    "formatted": "143.31 USD"
+                },
+                "trip_type": "one_way",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0641\u0642\u0637",
+                "cabin_class": "economy",
+                "cabin_class_label": "\u0625\u0642\u062a\u0635\u0627\u062f\u064a\u0629",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 2
+            },
+            {
+                "id": 3,
+                "destination_name": "London",
+                "origin_code": "KWI",
+                "destination_code": "LON",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/3\/09969552ced03c5334d8a9415b7e233addae7ed8.png",
+                "starting_price": {
+                    "amount": 46178,
+                    "decimal": 461.779999999999972715158946812152862548828125,
+                    "currency": "USD",
+                    "formatted": "461.78 USD"
+                },
+                "trip_type": "round_trip",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0648\u0639\u0648\u062f\u0629",
+                "cabin_class": "economy",
+                "cabin_class_label": "\u0625\u0642\u062a\u0635\u0627\u062f\u064a\u0629",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 3
+            },
+            {
+                "id": 4,
+                "destination_name": "Delhi",
+                "origin_code": "KWI",
+                "destination_code": "DEL",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/4\/82ef9633f3c46de93f592fbccb4eb3a292f33161.png",
+                "starting_price": {
+                    "amount": 20701,
+                    "decimal": 207.009999999999990905052982270717620849609375,
+                    "currency": "USD",
+                    "formatted": "207.01 USD"
+                },
+                "trip_type": "one_way",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0641\u0642\u0637",
+                "cabin_class": "economy",
+                "cabin_class_label": "\u0625\u0642\u062a\u0635\u0627\u062f\u064a\u0629",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 4
+            },
+            {
+                "id": 5,
+                "destination_name": "Chennai",
+                "origin_code": "KWI",
+                "destination_code": "MAA",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/5\/ba84d7e7145b9dba40b55ce2c838b519ba26654a.png",
+                "starting_price": {
+                    "amount": 22930,
+                    "decimal": 229.30000000000001136868377216160297393798828125,
+                    "currency": "USD",
+                    "formatted": "229.30 USD"
+                },
+                "trip_type": "one_way",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0641\u0642\u0637",
+                "cabin_class": "economy",
+                "cabin_class_label": "\u0625\u0642\u062a\u0635\u0627\u062f\u064a\u0629",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 5
+            },
+            {
+                "id": 6,
+                "destination_name": "Kochi",
+                "origin_code": "KWI",
+                "destination_code": "COK",
+                "image": "https:\/\/katara.tawajood.com\/storage\/upload\/travel-offer\/images\/6\/0a8a92dfa6e35a6174ee8d0df5ed24c69d1271cb-%281%29.png",
+                "starting_price": {
+                    "amount": 21656,
+                    "decimal": 216.56000000000000227373675443232059478759765625,
+                    "currency": "USD",
+                    "formatted": "216.56 USD"
+                },
+                "trip_type": "round_trip",
+                "trip_type_label": "\u0630\u0647\u0627\u0628 \u0648\u0639\u0648\u062f\u0629",
+                "cabin_class": "business",
+                "cabin_class_label": "\u0631\u062c\u0627\u0644 \u0627\u0644\u0623\u0639\u0645\u0627\u0644",
+                "start_date": "2026-10-14",
+                "end_date": "2026-12-15",
+                "sort_order": 6
+            }
+        ]
+    }
+}
