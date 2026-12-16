@@ -24,7 +24,7 @@ function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string 
   if (destinations?.length === 0) return null;
 
   return (
-    <section className="py-5 md:py-12 px-4 bg-white">
+    <section data-home-pending={destinations === null && !failed ? "true" : undefined} className="py-5 md:py-12 px-4 bg-white">
       <div className="container mx-auto">
         {/* ============ Title ============ */}
         <h2 className="font-bold text-lg sm:text-[22px] lg:text-[32px] text-[#0D0D0D] mb-3 md:mb-8">

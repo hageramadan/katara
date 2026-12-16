@@ -45,12 +45,13 @@ export default function WhyChooseUs() {
 }
 
 function PlatformFeatures({ lang }: { lang: "ar" | "en" }) {
+  const [settled, setSettled] = useState(false);
   const [features, setFeatures] = useState<PlatformFeature[] | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     getPlatformFeatures(lang, controller.signal).then((items) => {
       if (!controller.signal.aborted) setFeatures(items);
-    }).catch(() => { /* Keep the existing localized cards if loading fails. */ });
+    }).catch(() => { /* Keep the existing localized cards if loading fails. */ }).finally(() => { if (!controller.signal.aborted) setSettled(true); });
     return () => controller.abort();
   }, [lang]);
   const displayedCards = features === null ? cards.map((card) => ({
@@ -64,7 +65,7 @@ function PlatformFeatures({ lang }: { lang: "ar" | "en" }) {
   if (!displayedCards.length) return null;
 
   return (
-    <section className="py-5 lg:py-10 px-4">
+    <section data-home-pending={!settled ? "true" : undefined} className="py-5 lg:py-10 px-4">
       <div className="container mx-auto">
         {/* ============ Title ============ */}
         <h2 className="text-center font-bold text-lg sm:text-[22px] md:text-[32px] lg:text-[40px] text-[#333333] mb-3 lg:mb-12">

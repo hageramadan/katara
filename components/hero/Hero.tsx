@@ -17,6 +17,7 @@ export default function Hero() {
 }
 
 function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }) {
+  const [slidesSettled, setSlidesSettled] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("flights");
   const [activeSubTab, setActiveSubTab] = useState<SubTabKey>("book");
   const [slides, setSlides] = useState<HomeSlide[]>([]);
@@ -30,7 +31,7 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
     const controller = new AbortController();
     getHomeSlides(language, controller.signal).then((items) => {
       if (!controller.signal.aborted) setSlides(items);
-    }).catch(() => { /* Keep the default home hero when the API is unavailable. */ });
+    }).catch(() => { /* Keep the default home hero when the API is unavailable. */ }).finally(() => { if (!controller.signal.aborted) setSlidesSettled(true); });
     return () => controller.abort();
   }, [language, ready]);
   useEffect(() => {
@@ -77,7 +78,7 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
   }
 
   return (
-    <section onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { swipe.current = null; }} aria-label={ar ? "عروض الصفحة الرئيسية" : "Home highlights"} aria-roledescription={ar ? "عارض شرائح" : "carousel"} className="relative flex min-h-[560px] flex-col rounded-2xl m-3 sm:m-5 lg:min-h-187.5">
+    <section data-home-pending={!ready || !slidesSettled ? "true" : undefined} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { swipe.current = null; }} aria-label={ar ? "عروض الصفحة الرئيسية" : "Home highlights"} aria-roledescription={ar ? "عارض شرائح" : "carousel"} className="relative flex min-h-[560px] flex-col rounded-2xl m-3 sm:m-5 lg:min-h-187.5">
       {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center rounded-2xl"
