@@ -1,10 +1,35 @@
 "use client";
+import { useEffect, useState } from "react";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { getHomeSections, type HomeSection } from "@/lib/home/home-sections";
 import Image from "next/image";
 import { useApp } from "@/context/AppContext";
 import { IoCheckmarkCircleSharp } from "react-icons/io5";
 
 export default function ExploreApp() {
   const { lang } = useApp();
+  return <PromoBanners key={lang} lang={lang} />;
+}
+
+function PromoBanners({ lang }: { lang: "ar" | "en" }) {
+  const [sections, setSections] = useState<HomeSection[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    getHomeSections(lang, controller.signal).then((items) => {
+      if (!controller.signal.aborted) setSections(items);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [lang]);
+  if (sections === null) return <section data-home-pending={!failed ? "true" : undefined} className="flex min-h-64 items-center justify-center py-6" aria-busy={!failed}>
+    {failed ? <p role="status" className="text-gray-500">{lang === "ar" ? "تعذر تحميل البانر حاليًا" : "Unable to load the banner right now"}</p> : <LoadingSpinner />}
+  </section>;
+  return sections.map((section) => <PromoBanner key={section.id} section={section} lang={lang} />);
+}
+
+function PromoBanner({ section, lang }: { section: HomeSection; lang: "ar" | "en" }) {
 
   const stores = [
     {
@@ -40,50 +65,24 @@ export default function ExploreApp() {
           <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-0">
             {/* ==================== Image Side ==================== */}
             <div className="relative h-64 md:h-full md:min-h-126">
-              <Image
-                src="/images/explore/app-preview.png"
-                alt="App Preview"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
+              <BannerImage key={section.image} image={section.image} title={section.title} />
             </div>
 
             {/* ==================== Content Side ==================== */}
             <div className="p-4 sm:p-6 md:p-10 order-1 md:order-2 flex flex-col gap-4 md:gap-5">
               {/* Title */}
               <h2 className="font-bold text-lg sm:text-[21px] md:text-[28px] text-[#0D0D0D] lg:text-[32px] leading-tight">
-                {lang === "ar"
-                  ? "اكتشف أفضل عروض السفر في الكون مع تطبيق كتارا جو"
-                  : "Discover the Best Travel Deals in the Universe with Katara go App"}
+                {section.title}
               </h2>
+
+              {section.subtitle && <p className="text-sm leading-relaxed text-[#1D1D1D] md:text-base">{section.subtitle}</p>}
 
               {/* Description */}
               <div className="flex flex-col gap-2.5 text-xs sm:text-sm md:text-base leading-relaxed">
-                <div className="flex items-start gap-2">
+                {section.items.map((item, index) => <div key={index} className="flex items-start gap-2">
                   <IoCheckmarkCircleSharp className="text-[#44B50C] text-xl md:text-2xl shrink-0 mt-0.5" />
-                  <p className="text-[#1D1D1D] text-xs sm:text-sm lg:text-base">
-                    {lang === "ar"
-                      ? "ابحث وقارن واحجز أفضل عروض الرحلات والفنادق — كل ذلك في تطبيق واحد."
-                      : "Search, compare, and book the best flight and hotel deals — all in one app."}
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <IoCheckmarkCircleSharp className="text-[#44B50C] text-xl md:text-2xl shrink-0 mt-0.5" />
-                  <p className="text-[#1D1D1D] text-xs sm:text-sm lg:text-base">
-                    {lang === "ar"
-                      ? "وفّر أكثر مع رموز الخصم داخل التطبيق. اختر أرخص يوم للسفر."
-                      : "Save more with in-app discount codes. Choose the cheapest day to travel."}
-                  </p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <IoCheckmarkCircleSharp className="text-[#44B50C] text-xl md:text-2xl shrink-0 mt-0.5" />
-                  <p className="text-[#1D1D1D] text-xs sm:text-sm lg:text-base">
-                    {lang === "ar"
-                      ? "عبر الدردشة وواتساب والهاتف والبريد الإلكتروني."
-                      : "Chat, WhatsApp, call, and email."}
-                  </p>
-                </div>
+                  <p className="text-[#1D1D1D] text-xs sm:text-sm lg:text-base">{item}</p>
+                </div>)}
               </div>
 
               {/* Scan to Download + QR */}
@@ -142,4 +141,18 @@ export default function ExploreApp() {
       </div>
     </section>
   );
+}
+
+function BannerImage({ image, title }: { image: string | null; title: string }) {
+  const [failed, setFailed] = useState(false);
+  const remote = Boolean(image && !failed);
+  return <Image
+    src={remote ? image! : "/images/explore/app-preview.png"}
+    alt={title}
+    fill
+    unoptimized={remote}
+    onError={remote ? () => setFailed(true) : undefined}
+    className="object-cover"
+    sizes="(max-width: 768px) 100vw, 50vw"
+  />;
 }
