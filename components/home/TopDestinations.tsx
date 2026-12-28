@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getFeaturedDestinations, type FeaturedDestination } from "@/lib/home/featured-destinations";
 import { useApp } from "@/context/AppContext";
@@ -27,11 +28,14 @@ function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string 
     <section data-home-pending={destinations === null && !failed ? "true" : undefined} className="py-5 md:py-12 px-4 bg-white">
       <div className="container mx-auto">
         {/* ============ Title ============ */}
-        <h2 className="font-bold text-lg sm:text-[22px] lg:text-[32px] text-[#0D0D0D] mb-3 md:mb-8">
+        <div className="mb-4 flex items-center justify-between gap-4 md:mb-7">
+        <h2 className="font-bold text-lg sm:text-[22px] lg:text-[28px] text-[#0D0D0D]">
           {lang === "ar"
             ? "اكتشف أفضل الوجهات السياحية"
             : "Discover the Best Travel Destinations"}
         </h2>
+        <Link href="/destinations" className="shrink-0 whitespace-nowrap text-xs font-medium text-[#269E17] hover:underline sm:text-sm">{lang === "ar" ? "عرض المزيد" : "View more"}</Link>
+        </div>
 
         {/* ============ Cards Grid ============ */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
@@ -45,7 +49,7 @@ function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string 
               key={dest.id}
               className="
                 group relative rounded-2xl overflow-hidden cursor-pointer
-                h-50 md:h-80 lg:h-90
+                aspect-[6/5]
                 transition-transform duration-300 hover:scale-[1.02]
               "
             >
