@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { getHomeSections, type HomeSection } from "@/lib/home/home-sections";
 import Image from "next/image";
+import Link from "next/link";
 import { useApp } from "@/context/AppContext";
 import { IoCheckmarkCircleSharp } from "react-icons/io5";
 
@@ -134,6 +135,12 @@ function PromoBanner({ section, lang }: { section: HomeSection; lang: "ar" | "en
                     ))}
                   </div>
                 </div>
+                <Link
+                  href="/mobile-app"
+                  className="mt-5 inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-primary px-7 py-3 text-sm font-bold text-white transition hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  {lang === "ar" ? "اكتشف المزيد" : "Discover more"}
+                </Link>
               </div>
             </div>
           </div>

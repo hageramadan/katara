@@ -40,7 +40,7 @@ export default function FlightBookingForm() {
         <div className="grid w-full min-w-0 grid-cols-2 items-center gap-2.5 border-t border-primary/10 pt-4 sm:flex sm:flex-wrap sm:gap-3 sm:border-0 sm:pt-0 xl:w-auto">
         <PromoCodeControls />
         {/* Search Button */}
-        <button type="button" onClick={() => router.push("/flight-booking")} className="min-h-[44px] w-full shrink-0 bg-primary text-white px-6 py-3 sm:w-auto sm:px-8 rounded-xl font-bold text-base sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-2">
+        <button type="button" onClick={() => router.push("/flight-booking")} className="col-span-2 min-h-[44px] w-full shrink-0 bg-primary text-white px-6 py-3 sm:col-auto sm:w-auto sm:px-8 rounded-xl font-bold text-base sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-2">
           {/* <FiSearch className="text-lg" /> */}
           {t.hero.searchBtn}
         </button>

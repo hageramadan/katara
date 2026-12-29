@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import Counter from "./Counter";
 import { localizeDigits } from "@/lib/flights/format";
 import { CabinClass, TravelerSelection } from "@/lib/flights/types";
+import { useAnchoredPopover } from "@/components/ui/useAnchoredPopover";
 
 const MAX_TRAVELERS = 8;
 
@@ -13,6 +14,7 @@ type TravelersDropdownProps = {
   initialSelection?: TravelerSelection;
   onSelectionChange?: (selection: TravelerSelection) => void;
   englishDigits?: boolean;
+  compact?: boolean;
 };
 
 export default function TravelersDropdown({
@@ -20,6 +22,7 @@ export default function TravelersDropdown({
   initialSelection,
   onSelectionChange,
   englishDigits = false,
+  compact = false,
 }: TravelersDropdownProps) {
   const { lang } = useApp();
   const ar = lang === "ar";
@@ -29,6 +32,8 @@ export default function TravelersDropdown({
   const [infants, setInfants] = useState(initialSelection?.infants ?? 0);
   const [cabin, setCabin] = useState<CabinClass>(initialSelection?.cabin ?? "economy");
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const panelStyle = useAnchoredPopover({ open, anchor: ref, panel, minWidth: 320, maxHeight: 440, align: "end" });
 
   const updateAdults = (value: number) => {
     if (value + children + infants > MAX_TRAVELERS) return;
@@ -63,17 +68,20 @@ export default function TravelersDropdown({
     localizeDigits(value, ar && !englishDigits);
 
   return (
-    <div className={`relative ${className}`} ref={ref}>
+    <div className={`relative min-w-0 ${className}`} ref={ref} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } }}>
+      {compact && <span className="mb-2 block text-xs text-[#8D99B1]">{ar ? "المسافرون" : "Travelers"}</span>}
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full bg-gray-50 rounded-xl px-3 py-2 sm:px-4 sm:py-3 hover:bg-gray-100 transition text-start"
+        aria-expanded={open}
+        aria-label={ar ? "المسافرون /درجة السفر" : "Travelers & Class"}
+        className={`w-full min-w-0 rounded-xl px-3 py-2 text-start transition hover:bg-gray-100 ${compact ? "min-h-11 border border-[#E5E8F1] bg-white" : "bg-gray-50 sm:px-4 sm:py-3"}`}
       >
-        <label className="text-xs sm:text-base text-[#4A4A4A] block mb-1 sm:mb-2 cursor-pointer">
+        <label className={compact ? "sr-only" : "text-xs sm:text-base text-[#4A4A4A] block mb-1 sm:mb-2 cursor-pointer"}>
           {lang === "ar" ? "المسافرون /درجة السفر" : "Travelers & Class"}
         </label>
-        <div className="flex items-center justify-between">
-          <span className="text-primary font-semibold text-xs sm:text-sm flex items-center gap-2">
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <span className="text-primary font-semibold text-xs sm:text-sm flex min-w-0 flex-wrap items-center gap-1">
             {/* <FiUsers className="text-primary" /> */}
             {formatCount(total)} {lang === "ar" ? "مسافر" : "Traveler"}
             <span className="text-xs sm:text-xs text-[#333333] fot-extrabold">
@@ -89,9 +97,9 @@ export default function TravelersDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full mt-2 inset-s-0 w-full lg:w-91 bg-white rounded-xl shadow-2xl p-3 sm:p-5 z-50">
+        <div ref={panel} style={panelStyle} className="absolute z-50 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-primary/10 bg-white p-3 shadow-2xl sm:p-5">
           {/* Adults */}
-          <div className="flex items-center justify-between py-1 sm:py-2">
+          <div className="flex min-w-0 items-center justify-between gap-2 py-2">
             <div>
               <p className="text-xs sm:text-sm font-semibold text-primary">
                 {lang === "ar" ? "بالغ" : "Adult"}
@@ -104,8 +112,8 @@ export default function TravelersDropdown({
           </div>
 
           {/* Children */}
-          <div className="flex items-center justify-between py-1 sm:py-2">
-            <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center justify-between gap-2 py-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
               <p className="text-xs sm:text-sm font-semibold text-primary">
                 {lang === "ar" ? "طفل" : "Child"}
               </p>
@@ -117,8 +125,8 @@ export default function TravelersDropdown({
           </div>
 
           {/* Infants */}
-          <div className="flex items-center justify-between py-1 sm:py-2">
-            <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center justify-between gap-2 py-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
               <p className="text-xs sm:text-sm font-semibold text-primary">
                 {lang === "ar" ? "رضيع" : "Infant"}
               </p>

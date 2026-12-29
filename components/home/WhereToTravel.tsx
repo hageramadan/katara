@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { FiCheck } from "react-icons/fi";
 import Dropdown from "@/components/ui/Dropdown";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { destinationFlightsHref } from "@/lib/destinations/data";
 import * as Flags from "country-flag-icons/react/3x2";
 
 // ============ FlagIcon Component ============
@@ -54,6 +55,7 @@ function TravelOffers({ countryCode, originCityId, onCountryChange, onOriginChan
   }, [lang, currency, countryCode, originCityId, onLoaded]);
   const deals = (offers ?? []).map((offer) => ({
     id: offer.id, image: offer.image, city: offer.destination_name,
+    discoverHref: destinationFlightsHref(offer.destination_code),
     date: [offer.start_date, offer.end_date].filter(Boolean).join(" – "),
     price: offer.starting_price ? (lang === "ar" ? "ابتداء من " : "Starting from ") + offer.starting_price.formatted : "",
     meta: [offer.trip_type_label, offer.cabin_class_label].filter(Boolean).join(" / "),
@@ -172,7 +174,7 @@ function TravelOffers({ countryCode, originCityId, onCountryChange, onOriginChan
                       </p>
                     </div>
                   </div>
-                  <DealActions lang={lang} />
+                  <DealActions lang={lang} discoverHref={group.big.discoverHref} />
                 </div>
               </div>
 
@@ -201,7 +203,7 @@ function TravelOffers({ countryCode, originCityId, onCountryChange, onOriginChan
                           {deal.meta}
                         </p>
                       </div>
-                      <DealActions lang={lang} compact />
+                      <DealActions lang={lang} discoverHref={deal.discoverHref} compact />
                     </div>
                   </div>
                 ))}
@@ -217,7 +219,7 @@ function TravelOffers({ countryCode, originCityId, onCountryChange, onOriginChan
   );
 }
 
-function DealActions({ lang, compact = false }: { lang: string; compact?: boolean }) {
+function DealActions({ lang, discoverHref, compact = false }: { lang: string; discoverHref: string; compact?: boolean }) {
   const ar = lang === "ar";
   return (
     <div className="travel-deal-actions">
@@ -226,7 +228,7 @@ function DealActions({ lang, compact = false }: { lang: string; compact?: boolea
           <Link href="/flight-booking" className="flex min-h-9 items-center justify-center rounded-full bg-[#0D154B] px-2 py-2 text-center text-[10px] font-bold text-white transition-colors hover:bg-[#1B2568] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-xs md:min-h-14 md:px-4 md:text-base">
             {ar ? "إحجز الآن" : "Book now"}
           </Link>
-          <Link href="/#offers" className="flex min-h-9 items-center justify-center rounded-full px-2 py-2 text-center text-xs font-bold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm md:min-h-12 md:text-lg">
+          <Link href={discoverHref} className="flex min-h-9 items-center justify-center rounded-full px-2 py-2 text-center text-xs font-bold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm md:min-h-12 md:text-lg">
             {ar ? "اكتشف" : "Discover"}
           </Link>
         </div>

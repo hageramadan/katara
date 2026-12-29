@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getFeaturedDestinations, type FeaturedDestination } from "@/lib/home/featured-destinations";
 import { useApp } from "@/context/AppContext";
+import { destinationFlightsHref } from "@/lib/destinations/data";
 
 export default function TopDestinations() {
   const { lang, currency } = useApp();
@@ -38,19 +39,22 @@ function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string 
         </div>
 
         {/* ============ Cards Grid ============ */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
           {destinations === null && <p role="status" className="col-span-full text-gray-500">
             {failed
               ? (lang === "ar" ? "تعذر تحميل الوجهات حاليًا" : "Unable to load destinations right now")
               : (lang === "ar" ? "جاري تحميل الوجهات..." : "Loading destinations...")}
           </p>}
           {destinations?.map((dest) => (
-            <div
+            <Link
               key={dest.id}
+              href={destinationFlightsHref(dest.destination_code)}
+              aria-label={dest.title}
               className="
-                group relative rounded-2xl overflow-hidden cursor-pointer
+                group relative block rounded-2xl overflow-hidden cursor-pointer
                 aspect-[6/5]
                 transition-transform duration-300 hover:scale-[1.02]
+                focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary
               "
             >
               {/* ============ Background Image ============ */}
@@ -72,11 +76,11 @@ function Destinations({ lang, currency }: { lang: "ar" | "en"; currency: string 
                 </div>}
 
                 {/* Destination Name */}
-                <h3 className="text-white text-xs sm:text-sm lg:text-lg mt-2 font-bold text-start">
+                <h3 className="text-white text-base sm:text-sm lg:text-lg mt-2 font-bold text-start">
                   {dest.title}
                 </h3>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

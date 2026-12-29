@@ -97,7 +97,7 @@ function HeroView({ language, ready }: { language: "ar" | "en"; ready: boolean }
         <MainTabs active={activeTab} onChange={setActiveTab} />
 
         {/* Sub Tabs + Forms */}
-        <div data-no-hero-swipe className="w-full container mt-5 sm:mt-6">
+        <div data-no-hero-swipe className="mx-auto mt-5 w-full max-w-[1480px] sm:mt-6 sm:px-4">
           <SubTabs active={activeSubTab} onChange={setActiveSubTab} />
 
           <div className="bg-white rounded-2xl lg:rounded-t-none shadow-2xl p-3 sm:p-5 lg:p-6 mt-0">

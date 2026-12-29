@@ -72,7 +72,8 @@ export default function DatePicker({
               value ? "text-[#333333]" : "text-gray-400"
             }`}
           >
-            {displayValue}
+            <span className="sm:hidden">{value ? format(value, "d/M/yyyy", { locale }) : displayValue}</span>
+            <span className="hidden sm:inline">{displayValue}</span>
           </span>
           <FiCalendar className="text-[#777777] w-4 h-4 sm:w-5 sm:h-5" />
         </div>

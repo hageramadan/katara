@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { FiPlus, FiRepeat, FiSearch, FiTrash2 } from "react-icons/fi";
 import { useApp } from "@/context/AppContext";
-import SearchSelect, { SearchSelectOption } from "./SearchSelect";
-import { flightLocations } from "@/lib/flights/locations";
+import CitySelect from "@/components/ui/CitySelect";
 import TravelersDropdown from "@/components/hero/forms/TravelersDropdown";
 import { TravelerSelection } from "@/lib/flights/types";
 
@@ -52,10 +51,6 @@ export default function FlightSearchEditor({
     infants: 0,
     cabin: "business",
   });
-  const cityOptions: SearchSelectOption[] = flightLocations.map((city) => ({
-    value: city.code,
-    label: `${city.code} · ${ar ? city.ar : city.en}`,
-  }));
   const tripOptions: { key: TripKind; ar: string; en: string }[] = [
     { key: "round", ar: "ذهاب وعودة", en: "Round trip" },
 
@@ -100,11 +95,11 @@ export default function FlightSearchEditor({
       {tripKind === "multi" ? (
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.2fr_auto_1.2fr_1fr_1fr_1.2fr_auto] xl:items-end">
-            <SearchSelect label={ar ? "من" : "From"} value={from} options={cityOptions} onChange={setFrom} />
+            <CitySelect label={ar ? "من" : "From"} value={from} onChange={setFrom} />
             <button type="button" aria-label={ar ? "تبديل المدن" : "Swap cities"} onClick={() => { setFrom(to); setTo(from); }} className="hidden h-10 w-10 items-center justify-center self-center rounded-full border border-[#DCE3EC] bg-white text-[#0D154B] transition hover:bg-[#F5F6FA] xl:flex">
               <FiRepeat />
             </button>
-            <SearchSelect label={ar ? "إلى" : "To"} value={to} options={cityOptions} onChange={setTo} />
+            <CitySelect label={ar ? "إلى" : "To"} value={to} onChange={setTo} />
             <label className={fieldClass}>
               <span className={labelClass}>{ar ? "المغادرة" : "Departure"}</span>
               <input className={inputClass} type="date" value={departure} onChange={(event) => setDeparture(event.target.value)} />
@@ -137,10 +132,10 @@ export default function FlightSearchEditor({
                 ) : <span className="h-9 w-9" aria-hidden="true" />}
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.2fr_auto_1.2fr_1fr_1fr_1.2fr_auto] xl:items-end">
-                <SearchSelect
+                <CitySelect
                   label={ar ? "من" : "From"}
                   value={leg.from}
-                  options={cityOptions}
+
                   onChange={(value) => setMultiCityFlights((flights) => flights.map((item) => item.id === leg.id ? { ...item, from: value } : item))}
                 />
                 <button
@@ -151,10 +146,10 @@ export default function FlightSearchEditor({
                 >
                   <FiRepeat />
                 </button>
-                <SearchSelect
+                <CitySelect
                   label={ar ? "إلى" : "To"}
                   value={leg.to}
-                  options={cityOptions}
+
                   onChange={(value) => setMultiCityFlights((flights) => flights.map((item) => item.id === leg.id ? { ...item, to: value } : item))}
                 />
                 <label className={fieldClass}>
@@ -180,11 +175,11 @@ export default function FlightSearchEditor({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.2fr_auto_1.2fr_1fr_1fr_1.2fr_auto] xl:items-end">
-          <SearchSelect label={ar ? "من" : "From"} value={from} options={cityOptions} onChange={setFrom} />
+          <CitySelect label={ar ? "من" : "From"} value={from} onChange={setFrom} />
           <button type="button" aria-label={ar ? "تبديل المدن" : "Swap cities"} onClick={() => { setFrom(to); setTo(from); }} className="hidden h-10 w-10 items-center justify-center self-center rounded-full border border-[#DCE3EC] bg-white text-[#0D154B] transition hover:bg-[#F5F6FA] xl:flex">
             <FiRepeat />
           </button>
-          <SearchSelect label={ar ? "إلى" : "To"} value={to} options={cityOptions} onChange={setTo} />
+          <CitySelect label={ar ? "إلى" : "To"} value={to} onChange={setTo} />
           <label className={fieldClass}>
             <span className={labelClass}>{ar ? "المغادرة" : "Departure"}</span>
             <input className={inputClass} type="date" value={departure} onChange={(event) => setDeparture(event.target.value)} />

@@ -17,6 +17,8 @@ export default function PageChrome({ children }: { children: ReactNode }) {
 function RouteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
+  if (pathname === "/manage-booking") return <>{children}</>;
+
   if (pathname === "/login" || pathname === "/forgot-password") return (
     <div className="relative isolate flex min-h-svh flex-col bg-[url('/images/login/bg.jpg')] bg-cover bg-center">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-black/40 to-[#273C49]" />

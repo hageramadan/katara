@@ -14,22 +14,25 @@ export default function SearchSelect({
   options,
   onChange,
   hideLabel = false,
+  className = "",
 }: {
   label: string;
   value: string;
   options: SearchSelectOption[];
   onChange: (value: string) => void;
   hideLabel?: boolean;
+  className?: string;
 }) {
   const selectedOption = options.find((option) => option.value === value);
 
   return (
     <Dropdown
+      fitViewport
       width="w-full"
       align="start"
-      className="min-w-0"
+      className={`min-w-0 ${className}`}
       triggerClassName="w-full min-w-0 justify-between rounded-xl border border-[#E4E8EE] bg-[#F8F9FB] px-3 py-2.5 text-start transition hover:border-[#AAB4C2] sm:px-4 sm:py-3"
-      panelClassName="max-h-64 overflow-y-auto"
+      panelClassName="max-h-64 overflow-x-hidden overflow-y-auto overscroll-contain"
       trigger={
         <span className={`flex min-w-0 flex-1 items-start ${hideLabel ? "flex-row" : "flex-col gap-1"}`}>
           {!hideLabel && <span className="text-[11px] font-medium text-[#77808D] sm:text-xs">{label}</span>}
@@ -51,9 +54,9 @@ export default function SearchSelect({
                   onChange(option.value);
                   close();
                 }}
-                className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-start text-xs transition sm:px-4 sm:text-sm ${selected ? "bg-[#E7F7F7] font-bold text-[#0D154B]" : "text-[#354052] hover:bg-[#F7F8FA]"}`}
+                className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-3 py-2.5 text-start text-sm transition sm:px-4 ${selected ? "bg-[#E7F7F7] font-bold text-[#0D154B]" : "text-[#354052] hover:bg-[#F7F8FA]"}`}
               >
-                <span className="truncate">{option.label}</span>
+                <span className="min-w-0 whitespace-normal break-words">{option.label}</span>
                 {selected && <FiCheck className="shrink-0 text-[#0D154B]" />}
               </button>
             );

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { flightResults } from "@/lib/flights/data";
-import { flightLocations } from "@/lib/flights/locations";
+import { useCities } from "@/lib/use-cities";
 import { localizeDigits } from "@/lib/flights/format";
 import type { FlightSort } from "@/lib/flights/types";
 import { useApp } from "@/context/AppContext";
@@ -57,8 +57,9 @@ export default function FlightResultsContent() {
   const [search, setSearch] = useState(initialSearch);
   const searchEditorRef = useRef<HTMLDivElement>(null);
 
-  const fromCity = flightLocations.find((location) => location.code === search.from);
-  const toCity = flightLocations.find((location) => location.code === search.to);
+  const { cities } = useCities(lang);
+  const fromCity = cities.find(city => city.code === search.from);
+  const toCity = cities.find(city => city.code === search.to);
   const visibleFlights = useMemo(() => getVisibleFlights(filters, sort), [filters, sort]);
   const displayedFlights = search.tripKind === "multi" || search.tripKind === "round"
     ? visibleFlights.slice(0, 1)
@@ -69,11 +70,11 @@ export default function FlightResultsContent() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F9FC] px-3 py-5 sm:px-5 sm:py-8 lg:px-8">
+    <main className="min-h-screen bg-[#F7F9FC] py-5 sm:py-8">
       <div className="site-container">
         <FlightResultsHeader
-          fromCity={ar ? fromCity?.ar : fromCity?.en}
-          toCity={ar ? toCity?.ar : toCity?.en}
+          fromCity={fromCity?.name ?? search.from}
+          toCity={toCity?.name ?? search.to}
           dateLabel={localizeDigits(formatSearchDate(search.departure, ar), false)}
           passengerLabel={getPassengerLabel(search, ar)}
           ar={ar}
